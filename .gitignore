@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Geller data must never be committed: it is AMD's copyrighted content and your session cookies.
+geller.db
+geller.db-*
+*.tar.gz
+auth/
+state.json
+packets/
+*.jsonl
+
+# Internal development notes (design, plan, endpoint survey): kept locally, not versioned.
+docs/

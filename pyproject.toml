@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geller"
+version = "0.1.0"
+description = "On-demand mirror and lexical RAG index of AMD/Xilinx adaptive-computing documentation, Answer Records and wiki, built for Claude Code skills."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "CodeWarrior1241" }]
+license = { text = "MIT" }
+keywords = ["xilinx", "amd", "vivado", "vitis", "fpga", "rag", "sqlite", "fts5", "claude"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+dependencies = [
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "pypdf[crypto]>=4.2",           # crypto: AES-encrypted legacy app notes (XAPP627 and others)
+    "rich>=13.7",
+]
+
+[project.optional-dependencies]
+# Headless Chromium for Answer Records (JS-rendered) and the AMD account login.
+browser = ["playwright>=1.45"]
+# Anthropic API backend (API key / `ant auth` profile) incl. Message Batches.
+api = ["anthropic>=0.40"]
+dev = ["pytest>=8"]
+all = ["playwright>=1.45", "anthropic>=0.40"]
+
+[project.urls]
+Repository = "https://github.com/CodeWarrior1241/Xilinx_Document_Tracker"
+
+[project.scripts]
+geller = "geller.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+geller = ["skill/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

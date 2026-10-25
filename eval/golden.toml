@@ -1,0 +1,994 @@
+# Geller golden question set. Run with:  geller eval eval/golden.toml
+#
+# Kinds:
+#   msg       a log line pasted as is (identifier leg should carry it)
+#   msg-text  the same line without "SEVERITY: [Tool N-NNN]" (BM25 + enrichment must carry it)
+#   howto     a question an engineer would type, anchored to where AMD documents the answer
+#   wiki      Linux / boot questions answered on the AMD wiki
+#
+# Log lines come from real Vivado / Vitis HLS runs (2025.1 to 2026.1). Design-specific names and
+# paths are replaced with `*`, which search ignores; message text, Vivado defaults (sources_1,
+# synth_1), tool-defined names (BRAM_PORTA, COE_FILE, register_mode) and AMD IP names are kept. A `relevant` entry matches a section when every field in it matches (see
+# src/geller/evaluate.py).
+#
+# Two kinds of anchor:
+#   - Entries without `pooled` were written from where the answer should be documented and
+#     checked only against document tables of contents, never against search results.
+#   - Entries with `pooled = true` were added by pooled relevance judgment: the top 10 results of
+#     every config (bm25, ids, enrich, expand, rerank, before and after enrichment) were graded
+#     blind by Sonnet judges (2 = answers the question, 1 = related, 0 = not relevant), and every
+#     grade-2 section became an anchor. Judging only sections that some config retrieved is fair
+#     to all configs, but it cannot add answers that no config found. A double-judged chunk of
+#     240 pairs agreed on relevant-or-not for 95% of them (Cohen's kappa 0.83), 2026-10-12.
+
+# ------------------------------------------------------------------ msg: block design / IP integrator
+[[q]]
+id = "msg-bd-41-237"
+kind = "msg"
+query = "CRITICAL WARNING: [BD 41-237] Bus Interface property MASTER_TYPE does not match between /*/BRAM_PORTA(OTHER) and /*/BRAM_PORTA(BRAM_CTRL)"
+relevant = [
+  { id = "BD 41-237" },
+  { source = "answers", url = "/s/article/60838", title = "^60838 - Vivado IP Integrator, Block Memory Generator - \"\\[BD 41-237\\] Bus Interface property MASTER_TYPE does not match between /axi_bram_ctrl_0_bram/BRAM_PORTA\\(BRAM_CTRL\\) and /BRAM_PORTA\\(OTHER\\)\"\\? — Solution ›", pooled = true },
+  { source = "answers", url = "/s/article/59442", title = "^59442 - 2013\\.4 Vivado - critical warnning:\\[BD 41-237\\] Bus Interface property MASTER_TYPE does not match when packaged IP includes a BRAM — Solution ›", pooled = true },
+  { source = "answers", url = "/s/article/58742", title = "^58742 - 2013\\.2 Vivado HLS - Connections issue when using ap_memory array to connect to block ram in Vivado IPI 2013\\.2 — Solution ›", pooled = true },
+]
+
+[[q]]
+id = "msg-bd-41-737"
+kind = "msg"
+query = "CRITICAL WARNING: [BD 41-737] Cannot set the parameter FPGA_TECHNOLOGY on /*. It is read-only."
+relevant = [{ id = "BD 41-737" }]
+
+[[q]]
+id = "msg-bd-41-759"
+kind = "msg"
+query = "CRITICAL WARNING: [BD 41-759] The input pins (listed below) are either not connected or do not have a source port, and they don't have a tie-off specified. These pins are tied-off to all 0's to avoid error in Implementation flow."
+relevant = [
+  { id = "BD 41-759" },
+  { source = "answers", url = "/s/article/68990", title = "^68990 - Vivado 2017\\.1 - Create and Package New IP - AXI slave template generates a critical warning: \\[BD 41-759\\] The input pins \\(listed below\\) are either not connected or do not have a source port for s00_axi_awsize and s00_axi_awsize — Solution ›", pooled = true },
+]
+
+[[q]]
+id = "msg-bd-41-758"
+kind = "msg"
+query = "ERROR: [BD 41-758] The following clock pins are not connected to a valid clock source: /*"
+relevant = [{ id = "BD 41-758" }]
+
+[[q]]
+id = "msg-bd-5-390"
+kind = "msg"
+query = "ERROR: [BD 5-390] IP definition not found for VLNV: *:user:*:1.0"
+relevant = [{ id = "BD 5-390" }]
+
+[[q]]
+id = "msg-bd-5-670"
+kind = "msg"
+query = "WARNING: [BD 5-670] It is required to provide a frequency value for a user created input clock port. Please use the <-freq_hz $freq_val> argument of the create_bd_port command. ie create_bd_port -dir I -type clk -freq_hz 100000000"
+relevant = [
+  { id = "BD 5-670" },
+  { doc = "UG835", title = 'create_bd_port' },
+  { source = "docs", doc = "UG994", title = "^Creating Ports ›", pooled = true },
+]
+
+[[q]]
+id = "msg-filemgmt-56-195"
+kind = "msg"
+query = "ERROR: [filemgmt 56-195] Reference '*' contains top file '*.vhd' of type VHDL 2008. This type is not allowed as the top file in the reference."
+relevant = [{ id = "filemgmt 56-195" }, { doc = "UG994", title = 'module reference' }]
+
+[[q]]
+id = "msg-coretcl-2-2367"
+kind = "msg"
+query = "CRITICAL WARNING: [Coretcl 2-2367] Cannot update IP catalog while a BD design is open. Please close BD design '*' and try again."
+relevant = [{ id = "Coretcl 2-2367" }]
+
+[[q]]
+id = "msg-coretcl-2-1279"
+kind = "msg"
+query = "CRITICAL WARNING: [Coretcl 2-1279] The upgrade of '*' has identified issues that may require user intervention. Please review the upgrade log"
+relevant = [{ id = "Coretcl 2-1279" }, { doc = "UG896", title = 'upgrad' }]
+
+[[q]]
+id = "msg-ip-flow-19-3317"
+kind = "msg"
+query = "ERROR: [IP_Flow 19-3317] Tcl Error found in 'validate_PARAM_VALUE.COE_FILE' method. ERROR: [Common 17-39] 'load_coe_file' failed due to earlier errors."
+relevant = [{ id = "IP_Flow 19-3317" }, { doc = "PG058", title = '^(Memory Initialization|Memory Initialization Capability|Specifying Initial Memory Contents) ›' }]
+
+[[q]]
+id = "msg-ip-flow-19-11770"
+kind = "msg"
+query = "WARNING: [IP_Flow 19-11770] Clock interface '*' has no FREQ_HZ parameter."
+relevant = [{ id = "IP_Flow 19-11770" }, { doc = "UG1118", title = '^(Inferring Clock and Reset Interfaces|Inferring Clock Interfaces|Adding and Removing Interface Parameters|Adding Recommended Parameters) ›' }]
+
+[[q]]
+id = "msg-ip-flow-19-5655"
+kind = "msg"
+query = "WARNING: [IP_Flow 19-5655] Packaging a component with a VHDL-2008 top file is not fully supported. Please refer to UG1118 'Creating and Packaging Custom IP'."
+relevant = [
+  { id = "IP_Flow 19-5655" },
+  { doc = "UG1118", title = '^Top-Level HDL Requirements ›' },
+  { source = "answers", url = "/s/article/68737", title = "^68737 - Vivado IP Flows - Does Vivado IP packager support files with VHDL-2008\\? — Solution ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ msg: synthesis / implementation / constraints
+[[q]]
+id = "msg-synth-8-7129"
+kind = "msg"
+query = "WARNING: [Synth 8-7129] Port * in module * is either unconnected or has no load"
+relevant = [{ id = "Synth 8-7129" }]
+
+[[q]]
+id = "msg-synth-8-3936"
+kind = "msg"
+query = "WARNING: [Synth 8-3936] Found unconnected internal register '*' and it is trimmed from '32' to '1' bits."
+relevant = [{ id = "Synth 8-3936" }]
+
+[[q]]
+id = "msg-synth-8-6849"
+kind = "msg"
+query = 'WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "*", trying to implement using LUTRAM'
+relevant = [{ id = "Synth 8-6849" }, { doc = "UG901", title = 'RAM_STYLE' }]
+
+[[q]]
+id = "msg-synth-8-7137"
+kind = "msg"
+query = "WARNING: [Synth 8-7137] Register freq_cnt_o_reg in module gtwizard_ultrascale_v1_7_23_gthe4_cpll_cal_freq_counter has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code"
+relevant = [{ id = "Synth 8-7137" }]
+
+[[q]]
+id = "msg-timing-38-316"
+kind = "msg"
+query = "WARNING: [Timing 38-316] Clock period '10.000' specified during out-of-context synthesis of instance '*' at clock pin '*' is different from the actual clock period '8.000', this can lead to different synthesis results."
+relevant = [
+  { id = "Timing 38-316" },
+  { doc = "UG896", title = 'out.of.context' },
+  { source = "docs", doc = "UG896", title = "^Setting the Target Clock Period ›", pooled = true },
+]
+
+[[q]]
+id = "msg-timing-38-436"
+kind = "msg"
+query = "WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met."
+relevant = [
+  { id = "Timing 38-436" },
+  { doc = "UG906", title = '^(Report Bus Skew|Running Report Bus Skew) ›' },
+  { doc = "UG903", title = 'bus.skew' },
+  { source = "docs", doc = "UG835", title = "^report_bus_skew ›", pooled = true },
+  { source = "docs", doc = "UG906", title = "^Verifying Timing Signoff ›", pooled = true },
+]
+
+[[q]]
+id = "msg-place-30-675"
+kind = "msg"
+query = "WARNING: [Place 30-675] Sub-optimal placement for a global clock-capable IO pin and BUFG pair.This is normally an ERROR but the CLOCK_DEDICATED_ROUTE constraint is set to FALSE allowing your design to continue."
+relevant = [
+  { id = "Place 30-675" },
+  { title = 'CLOCK_DEDICATED_ROUTE' },
+  { source = "answers", url = "/s/article/66659", title = "^66659 - 2015\\.4 Vivado Implementation : ERROR: \\[Place 30-675\\] Sub-optimal placement for a global clock-capable IO pin and BUFG pair\\. — Solution ›", pooled = true },
+  { source = "answers", url = "/s/article/Vivado-Implementation-Resolving-IO-Clock-Placer-Errors-Example-Versal", title = "^Vivado Implementation - Resolving I/O Clock Placer Errors: Versal Example — Body ›", pooled = true },
+]
+
+[[q]]
+id = "msg-vivado-12-4174"
+kind = "msg"
+query = "WARNING: [Vivado 12-4174] DIFF_TERM is not supported in UltraScale devices.  Automatically translating DIFF_TERM of TRUE to DIFF_TERM_ADV=TERM_100.  Refer to UG571: UltraScale Architecture SelectIO User Guide for more detail."
+relevant = [
+  { id = "Vivado 12-4174" },
+  { doc = "UG571", title = '^Differential Termination Attribute' },
+  { source = "docs", doc = "UG1026", title = "^Differential Input Termination ›", pooled = true },
+  { source = "docs", doc = "UG571", title = "^Internal VREF › UG571: UltraScale Architecture SelectIO Resources User Guide › Ch\\. 1: SelectIO Interface Resources › SelectIO Interface Attributes and Constraints", pooled = true },
+  { source = "docs", doc = "UG912", title = "^DIFF_TERM_ADV ›", pooled = true },
+  { source = "docs", doc = "UG912", title = "^DIFF_TERM ›", pooled = true },
+]
+
+[[q]]
+id = "msg-vivado-12-2285"
+kind = "msg"
+query = "CRITICAL WARNING: [Vivado 12-2285] Cannot set LOC property of instance '*/gtp_channel.gtpe2_channel_i'"
+relevant = [{ id = "Vivado 12-2285" }]
+
+[[q]]
+id = "msg-constraints-18-4427"
+kind = "msg"
+query = "CRITICAL WARNING: [Constraints 18-4427] You are overriding a physical property set by a constraint that originated in a read only source. Your changes will not be saved with a project save."
+relevant = [{ id = "Constraints 18-4427" }]
+
+[[q]]
+id = "msg-filemgmt-20-730"
+kind = "msg"
+query = "CRITICAL WARNING: [filemgmt 20-730] Could not find a top module in the fileset sources_1."
+relevant = [{ id = "filemgmt 20-730" }]
+
+[[q]]
+id = "msg-power-33-332"
+kind = "msg"
+query = "WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis."
+relevant = [
+  { id = "Power 33-332" },
+  { source = "docs", doc = "UG907", title = "^Power Constraints Advisor ›", pooled = true },
+  { source = "answers", url = "/s/article/63018", title = "^63018 - Vivado Power Analysis - How doI set switching activities for control sets \\(use set_switching_activity command on all global/regional resets and clock enable signals\\)\\? — Solution ›", pooled = true },
+  { source = "docs", doc = "UG907", title = "^Global and Regional Resets ›", pooled = true },
+  { source = "docs", doc = "UG949", title = "^Using the Power Constraints Advisor ›", pooled = true },
+]
+
+[[q]]
+id = "msg-netlist-29-100"
+kind = "msg"
+query = "WARNING: [Netlist 29-100] The DSP48E2 multiplier has increased from 25x18 to 27x18, so automatic retargeting of DSP48E1 primitives when USE_MULT=MULTIPLY requires sign-extension of A[24] to A[25] and A[26]."
+relevant = [{ id = "Netlist 29-100" }]
+
+[[q]]
+id = "msg-common-17-210"
+kind = "msg"
+query = "WARNING: [Common 17-210] 'write_hwdef' is deprecated."
+relevant = [{ id = "Common 17-210" }, { title = 'write_hw_platform' }]
+
+[[q]]
+id = "msg-vivado-12-7122"
+kind = "msg"
+query = "WARNING: [Vivado 12-7122] Auto Incremental Compile:: No reference checkpoint was found in run synth_1. Auto-incremental flow will not be run, the standard flow will be run instead."
+relevant = [{ id = "Vivado 12-7122" }, { doc = "UG901", title = 'incremental' }]
+
+[[q]]
+id = "msg-vrfc-10-9180"
+kind = "msg"
+query = "WARNING: [VRFC 10-9180] module 'xpm_cdc_single' is instantiated multiple times from VHDL or from both Verilog and VHDL; elaboration result may be incorrect"
+relevant = [{ id = "VRFC 10-9180" }]
+
+[[q]]
+id = "msg-vivado-12-25667"
+kind = "msg"
+query = "WARNING: [Vivado 12-25667] Simulator version 2025.1 is not recommended for the current Vivado release (supported version is 2025.2)"
+relevant = [{ id = "Vivado 12-25667" }]
+
+# ------------------------------------------------------------------ msg: hardware manager
+[[q]]
+id = "msg-labtoolstcl-44-513"
+kind = "msg"
+query = "ERROR: [Labtoolstcl 44-513] HW Target shutdown. Closing target: localhost:3121/xilinx_tcf/Digilent/*"
+relevant = [
+  { id = "Labtoolstcl 44-513" },
+  { source = "docs", doc = "UG908", title = "^Closing the Hardware Target ›", pooled = true },
+]
+
+[[q]]
+id = "msg-labtoolstcl-44-695"
+kind = "msg"
+query = "ERROR: [Labtoolstcl 44-695] HW Server shut down, disconnecting from server: localhost:3121"
+relevant = [{ id = "Labtoolstcl 44-695" }]
+
+# ------------------------------------------------------------------ msg: Vitis HLS
+[[q]]
+id = "msg-sim-211-100"
+kind = "msg"
+query = "ERROR: [SIM 211-100] 'csim_design' failed: nonzero return value."
+relevant = [
+  { id = "SIM 211-100" },
+  { source = "docs", doc = "UG1399", title = "^Running C Simulation ›", pooled = true },
+]
+
+[[q]]
+id = "msg-hls-200-2170"
+kind = "msg"
+query = "ERROR: [HLS 200-2170] Missing constraint for s_axilite clock *, this is required for meaningful Vivado timing results.  Please use derived_clock (config) or create_derived_clock (TCL) to define a constraint for this clock."
+relevant = [{ id = "HLS 200-2170" }, { doc = "UG1399", title = '^Control Clock and Reset in AXI4-Lite' }]
+
+[[q]]
+id = "msg-hls-200-1912"
+kind = "msg"
+query = "ERROR: [HLS 200-1912] Problem with config ini entry 'derived_clock=*:10ns' from *.cfg(9): command 'create_derived_clock' returned error code"
+relevant = [{ id = "HLS 200-1912" }, { doc = "UG1399", title = '^Control Clock and Reset in AXI4-Lite' }]
+
+[[q]]
+id = "msg-hls-200-2077"
+kind = "msg"
+query = "ERROR: [HLS 200-2077] A register slice (register_mode=both) is required for supporting non-blocking write operations (*.cpp:188:23)"
+relevant = [{ id = "HLS 200-2077" }, { doc = "UG1399", title = '^Registered AXI4-Stream Interfaces' }]
+
+[[q]]
+id = "msg-hls-200-880"
+kind = "msg"
+query = "WARNING: [HLS 200-880] The II Violation in module '*' (function '*'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between axis write operation"
+relevant = [
+  { id = "HLS 200-880" },
+  { source = "portal", doc = "UG1448", title = "^Data Dependence and Pipeline Consistency Constraint \\(HLS 200-880\\) ›", pooled = true },
+  { source = "portal", doc = "UG1448", title = "^Scheduling Principles ›", pooled = true },
+  { source = "portal", doc = "UG1448", title = "^Pipeline Scheduling ›", pooled = true },
+]
+
+[[q]]
+id = "msg-hls-200-656"
+kind = "msg"
+query = "WARNING: [HLS 200-656] Deadlocks can occur since process * is instantiated in a dataflow region with ap_ctrl_none or without start propagation and contains a rewind/auto-rewind pipeline."
+relevant = [
+  { id = "HLS 200-656" },
+  { source = "portal", doc = "UG1448", title = "^Data FIFO Sizing ›", pooled = true },
+]
+
+[[q]]
+id = "msg-cosim-212-361"
+kind = "msg"
+query = "ERROR: [COSIM 212-361] C TB post check failed, nonzero return value '1'."
+relevant = [
+  { id = "COSIM 212-361" },
+  { source = "docs", doc = "UG1399", title = "^Automatically Verifying the RTL ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Verifying the RTL is Correct ›", pooled = true },
+]
+
+[[q]]
+id = "msg-cosim-212-4"
+kind = "msg"
+query = "ERROR: [COSIM 212-4] *** C/RTL co-simulation finished: FAIL ***"
+relevant = [
+  { id = "COSIM 212-4" },
+  { source = "docs", doc = "UG902", title = "^Verifying the RTL is Correct ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Debugging C/RTL Cosimulation ›", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^Troubleshooting C/RTL Co-Simulation ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Automatically Verifying the RTL ›", pooled = true },
+  { source = "answers", url = "/s/article/61063", title = "^61063 - Vivado HLS 2014\\.2: Debug Guide for investigating C/RTL co-simulation issues — Description ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ msg-text: the same lines without severity and ID
+[[q]]
+id = "txt-bd-41-237"
+kind = "msg-text"
+query = "Bus Interface property MASTER_TYPE does not match between /*/BRAM_PORTA(OTHER) and /*/BRAM_PORTA(BRAM_CTRL)"
+relevant = [
+  { id = "BD 41-237" },
+  { source = "answers", url = "/s/article/60838", title = "^60838 - Vivado IP Integrator, Block Memory Generator - \"\\[BD 41-237\\] Bus Interface property MASTER_TYPE does not match between /axi_bram_ctrl_0_bram/BRAM_PORTA\\(BRAM_CTRL\\) and /BRAM_PORTA\\(OTHER\\)\"\\? — Solution ›", pooled = true },
+  { source = "answers", url = "/s/article/59442", title = "^59442 - 2013\\.4 Vivado - critical warnning:\\[BD 41-237\\] Bus Interface property MASTER_TYPE does not match when packaged IP includes a BRAM — Solution ›", pooled = true },
+]
+
+[[q]]
+id = "txt-bd-41-737"
+kind = "msg-text"
+query = "Cannot set the parameter FPGA_TECHNOLOGY on /*. It is read-only."
+relevant = [{ id = "BD 41-737" }]
+
+[[q]]
+id = "txt-bd-41-759"
+kind = "msg-text"
+query = "The input pins are either not connected or do not have a source port, and they don't have a tie-off specified. These pins are tied-off to all 0's to avoid error in Implementation flow."
+relevant = [{ id = "BD 41-759" }]
+
+[[q]]
+id = "txt-bd-41-758"
+kind = "msg-text"
+query = "The following clock pins are not connected to a valid clock source"
+relevant = [
+  { id = "BD 41-758" },
+  { source = "docs", doc = "UG994", title = "^Using the Signals View to Make Connections ›", pooled = true },
+]
+
+[[q]]
+id = "txt-filemgmt-56-195"
+kind = "msg-text"
+query = "Reference contains top file of type VHDL 2008. This type is not allowed as the top file in the reference."
+relevant = [{ id = "filemgmt 56-195" }, { doc = "UG994", title = 'module reference' }]
+
+[[q]]
+id = "txt-coretcl-2-2367"
+kind = "msg-text"
+query = "Cannot update IP catalog while a BD design is open. Please close BD design and try again."
+relevant = [{ id = "Coretcl 2-2367" }]
+
+[[q]]
+id = "txt-ip-flow-19-3317"
+kind = "msg-text"
+query = "Tcl Error found in 'validate_PARAM_VALUE.COE_FILE' method. 'load_coe_file' failed due to earlier errors."
+relevant = [{ id = "IP_Flow 19-3317" }, { doc = "PG058", title = '^(Memory Initialization|Memory Initialization Capability|Specifying Initial Memory Contents) ›' }]
+
+[[q]]
+id = "txt-synth-8-7129"
+kind = "msg-text"
+query = "Port * in module * is either unconnected or has no load"
+relevant = [{ id = "Synth 8-7129" }]
+
+[[q]]
+id = "txt-synth-8-6849"
+kind = "msg-text"
+query = 'Infeasible attribute ram_style = "block" set for RAM, trying to implement using LUTRAM'
+relevant = [{ id = "Synth 8-6849" }, { doc = "UG901", title = 'RAM_STYLE' }]
+
+[[q]]
+id = "txt-synth-8-7137"
+kind = "msg-text"
+query = "Register has both Set and reset with same priority. This may cause simulation mismatches."
+relevant = [{ id = "Synth 8-7137" }]
+
+[[q]]
+id = "txt-timing-38-316"
+kind = "msg-text"
+query = "Clock period specified during out-of-context synthesis of instance is different from the actual clock period, this can lead to different synthesis results"
+relevant = [
+  { id = "Timing 38-316" },
+  { doc = "UG896", title = 'out.of.context' },
+  { source = "docs", doc = "UG896", title = "^Setting the Target Clock Period ›", pooled = true },
+]
+
+[[q]]
+id = "txt-place-30-675"
+kind = "msg-text"
+query = "Sub-optimal placement for a global clock-capable IO pin and BUFG pair. This is normally an ERROR but the CLOCK_DEDICATED_ROUTE constraint is set to FALSE"
+relevant = [
+  { id = "Place 30-675" },
+  { title = 'CLOCK_DEDICATED_ROUTE' },
+  { source = "answers", url = "/s/article/66659", title = "^66659 - 2015\\.4 Vivado Implementation : ERROR: \\[Place 30-675\\] Sub-optimal placement for a global clock-capable IO pin and BUFG pair\\. — Solution ›", pooled = true },
+  { source = "docs", doc = "UG903", title = "^MARK_DEBUG ›", pooled = true },
+  { source = "answers", url = "/s/article/Vivado-Implementation-Resolving-IO-Clock-Placer-Errors-Example-Versal", title = "^Vivado Implementation - Resolving I/O Clock Placer Errors: Versal Example — Body ›", pooled = true },
+]
+
+[[q]]
+id = "txt-vivado-12-2285"
+kind = "msg-text"
+query = "Cannot set LOC property of instance gtpe2_channel_i"
+relevant = [{ id = "Vivado 12-2285" }]
+
+[[q]]
+id = "txt-constraints-18-4427"
+kind = "msg-text"
+query = "You are overriding a physical property set by a constraint that originated in a read only source. Your changes will not be saved with a project save."
+relevant = [
+  { id = "Constraints 18-4427" },
+  { source = "docs", doc = "UG892", title = "^Using Remote, Read-Only Sources ›", pooled = true },
+]
+
+[[q]]
+id = "txt-filemgmt-20-730"
+kind = "msg-text"
+query = "Could not find a top module in the fileset sources_1."
+relevant = [{ id = "filemgmt 20-730" }]
+
+[[q]]
+id = "txt-power-33-332"
+kind = "msg-text"
+query = "switching activity implies high-fanout reset nets being asserted for excessive periods of time, inaccurate power analysis"
+relevant = [
+  { id = "Power 33-332" },
+  { source = "docs", doc = "UG907", title = "^Power Constraints Advisor ›", pooled = true },
+  { source = "answers", url = "/s/article/63018", title = "^63018 - Vivado Power Analysis - How doI set switching activities for control sets \\(use set_switching_activity command on all global/regional resets and clock enable signals\\)\\? — Solution ›", pooled = true },
+  { source = "docs", doc = "UG907", title = "^Global and Regional Resets ›", pooled = true },
+  { source = "docs", doc = "UG997", title = "^Step 6: Editing Power Properties and Refining the Power Analysis ›", pooled = true },
+  { source = "docs", doc = "UG949", title = "^Using the Power Constraints Advisor ›", pooled = true },
+]
+
+[[q]]
+id = "txt-labtoolstcl-44-513"
+kind = "msg-text"
+query = "HW Target shutdown. Closing target: localhost:3121/xilinx_tcf/Digilent"
+relevant = [
+  { id = "Labtoolstcl 44-513" },
+  { source = "docs", doc = "UG908", title = "^Closing the Hardware Target ›", pooled = true },
+]
+
+[[q]]
+id = "txt-hls-200-2170"
+kind = "msg-text"
+query = "Missing constraint for s_axilite clock, this is required for meaningful Vivado timing results. Please use derived_clock (config) or create_derived_clock (TCL)"
+relevant = [{ id = "HLS 200-2170" }, { doc = "UG1399", title = '^Control Clock and Reset in AXI4-Lite' }]
+
+[[q]]
+id = "txt-hls-200-2077"
+kind = "msg-text"
+query = "A register slice (register_mode=both) is required for supporting non-blocking write operations"
+relevant = [{ id = "HLS 200-2077" }, { doc = "UG1399", title = '^Registered AXI4-Stream Interfaces' }]
+
+[[q]]
+id = "txt-hls-200-656"
+kind = "msg-text"
+query = "Deadlocks can occur since process is instantiated in a dataflow region with ap_ctrl_none or without start propagation and contains a rewind pipeline"
+relevant = [
+  { id = "HLS 200-656" },
+  { source = "portal", doc = "UG1448", title = "^Data FIFO Sizing ›", pooled = true },
+]
+
+[[q]]
+id = "txt-sim-211-100"
+kind = "msg-text"
+query = "'csim_design' failed: nonzero return value."
+relevant = [
+  { id = "SIM 211-100" },
+  { source = "docs", doc = "UG1399", title = "^Running C Simulation ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^C Test Bench and C Source Code ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Test Bench Requirements ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Productive Test Benches ›", pooled = true },
+]
+
+[[q]]
+id = "txt-cosim-212-361"
+kind = "msg-text"
+query = "C TB post check failed, nonzero return value '1'. C/RTL co-simulation finished: FAIL"
+relevant = [
+  { id = "COSIM 212-361" },
+  { id = "COSIM 212-4" },
+  { source = "docs", doc = "UG902", title = "^Automatically Verifying the RTL ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Verifying the RTL is Correct ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Test Bench Requirements ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^C Test Bench and C Source Code ›", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^C Test Bench and C Source Code ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^RTL Verification ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ howto: constraints and timing
+[[q]]
+id = "howto-generated-clock"
+kind = "howto"
+query = "how do I constrain a forwarded clock output with create_generated_clock"
+relevant = [
+  { doc = "UG903", title = 'generated clock' },
+  { source = "answers", url = "/s/article/72127", title = "^72127 - Zynq-7000 and 7 Series FPGA: Incorrect Required Time for Output when -reference_pin Option used\\. — Solution ›", pooled = true },
+]
+
+[[q]]
+id = "howto-datapath-only"
+kind = "howto"
+query = "set_max_delay -datapath_only for a clock domain crossing between unrelated clocks"
+relevant = [
+  { doc = "UG903", title = 'max.?delay|clock domain crossing' },
+  { doc = "UG949", title = 'clock domain crossing|CDC' },
+  { source = "docs", doc = "UG1387", title = "^Clock Exceptions Precedence Over set_max_delay ›", pooled = true },
+  { source = "docs", doc = "UG1387", title = "^Constraints on Individual CDC Paths ›", pooled = true },
+]
+
+[[q]]
+id = "howto-clock-groups"
+kind = "howto"
+query = "declare two clocks asynchronous with set_clock_groups"
+relevant = [
+  { doc = "UG903", title = 'clock groups' },
+  { source = "docs", doc = "UG835", title = "^set_clock_groups ›", pooled = true },
+  { source = "docs", doc = "UG1387", title = "^Global Constraints Between Clocks in Both Directions ›", pooled = true },
+  { source = "docs", doc = "UG949", title = "^Constraints on Individual CDC Paths ›", pooled = true },
+  { source = "docs", doc = "UG949", title = "^Constraining Both Primary and Generated Clocks at the Same Time ›", pooled = true },
+]
+
+[[q]]
+id = "howto-source-sync-input-delay"
+kind = "howto"
+query = "input delay constraints for a source-synchronous DDR LVDS receive interface such as the AD9361 data port"
+relevant = [{ doc = "UG903", title = 'input delay|source.synchronous' }, { doc = "UG949", title = 'source.synchronous' }]
+
+[[q]]
+id = "howto-report-cdc"
+kind = "howto"
+query = "find unsafe clock domain crossings with report_cdc"
+relevant = [
+  { doc = "UG906", title = 'report.cdc|clock domain crossing' },
+  { source = "docs", doc = "UG835", title = "^report_cdc ›", pooled = true },
+]
+
+[[q]]
+id = "howto-waiver"
+kind = "howto"
+query = "waive a CDC or methodology violation with create_waiver"
+relevant = [
+  { doc = "UG906", title = 'waiv' },
+  { doc = "UG835", title = 'create_waiver' },
+  { source = "docs", doc = "UG938", title = "^Step 9: Waiving Multiple CDC Violations ›", pooled = true },
+  { source = "docs", doc = "UG938", title = "^Step 8: Using the create_waiver Command ›", pooled = true },
+]
+
+[[q]]
+id = "howto-timing-17"
+kind = "howto"
+query = "what does methodology check TIMING-17 non-clocked sequential cell mean"
+relevant = [
+  { id = "TIMING-17" },
+  { source = "docs", doc = "UG906", title = "^Description › UG906: Vivado Design Suite User Guide: Design Analysis and Closure Techniques \\(UG906\\) › Appx\\. A: Timing Methodology Checks › TIMING-17: Non-Clocked Sequential Cell", pooled = true },
+]
+
+[[q]]
+id = "howto-bus-skew"
+kind = "howto"
+query = "how to constrain bus skew on a gray-coded FIFO pointer crossing with set_bus_skew"
+relevant = [
+  { doc = "UG903", title = 'bus.skew' },
+  { doc = "UG906", title = '^(Report Bus Skew|Running Report Bus Skew) ›' },
+  { source = "docs", doc = "UG835", title = "^set_bus_skew ›", pooled = true },
+]
+
+[[q]]
+id = "howto-clock-dedicated-route"
+kind = "howto"
+query = "clock input is not on a global clock capable pin, when to use CLOCK_DEDICATED_ROUTE BACKBONE or FALSE"
+relevant = [
+  { title = 'CLOCK_DEDICATED_ROUTE' },
+  { source = "docs", doc = "UG472", title = "^Single Clock Driving Multiple CMTs ›", pooled = true },
+  { source = "docs", doc = "UG903", title = "^MARK_DEBUG ›", pooled = true },
+]
+
+[[q]]
+id = "howto-diff-term-adv"
+kind = "howto"
+query = "LVDS input termination on UltraScale+ HP banks DIFF_TERM_ADV TERM_100"
+relevant = [
+  { doc = "UG571", title = '^Differential Termination Attribute' },
+  { source = "docs", doc = "UG571", title = "^LVDS and LVDS_25 ›", pooled = true },
+  { source = "docs", doc = "UG912", title = "^DIFF_TERM_ADV ›", pooled = true },
+  { source = "docs", doc = "UG571", title = "^Receiver Termination ›", pooled = true },
+  { source = "docs", doc = "UG571", title = "^Internal Differential Termination Behavior in Differential I/O Standards ›", pooled = true },
+]
+
+[[q]]
+id = "howto-iob-packing"
+kind = "howto"
+query = "pack an output register into the IOB with the IOB property"
+relevant = [
+  { doc = "UG912", title = '^IOB\b' },
+  { doc = "UG571", title = 'IOB' },
+  { source = "answers", url = "/s/article/66668", title = "^66668 - Vivado - Successfully packing a register into an IOB with Vivado — Solution ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ howto: synthesis and implementation
+[[q]]
+id = "howto-tdp-bram-vhdl"
+kind = "howto"
+query = "VHDL coding template to infer a true dual port block RAM"
+relevant = [
+  { doc = "UG901", title = 'dual.port' },
+  { source = "docs", doc = "UG901", title = "^Byte Write Enable—WRITE_FIRST Mode \\(VHDL\\) ›", pooled = true },
+  { source = "docs", doc = "UG901", title = "^Byte-Wide Write Enable—NO_CHANGE Mode \\(VHDL\\) ›", pooled = true },
+]
+
+[[q]]
+id = "howto-ram-style"
+kind = "howto"
+query = "ram_style attribute values block distributed registers ultra"
+relevant = [
+  { doc = "UG901", title = 'RAM_STYLE' },
+  { source = "docs", doc = "UG912", title = "^RAM_STYLE ›", pooled = true },
+]
+
+[[q]]
+id = "howto-dont-touch"
+kind = "howto"
+query = "difference between DONT_TOUCH and KEEP_HIERARCHY synthesis attributes"
+relevant = [
+  { doc = "UG901", title = 'DONT_TOUCH|KEEP_HIERARCHY' },
+  { source = "docs", doc = "UG912", title = "^DONT_TOUCH ›", pooled = true },
+]
+
+[[q]]
+id = "howto-vhdl-2008-synth"
+kind = "howto"
+query = "VHDL-2008 language support in Vivado synthesis"
+relevant = [{ doc = "UG901", title = 'VHDL.?2008' }]
+
+[[q]]
+id = "howto-incremental-impl"
+kind = "howto"
+query = "incremental implementation with a reference checkpoint"
+relevant = [
+  { doc = "UG904", title = 'incremental' },
+  { source = "docs", doc = "UG908", title = "^Reference Design ›", pooled = true },
+  { source = "docs", doc = "UG949", title = "^Automatic Incremental Implementation Mode ›", pooled = true },
+  { source = "docs", doc = "UG908", title = "^Using Incremental Compile ›", pooled = true },
+  { source = "docs", doc = "UG835", title = "^read_checkpoint ›", pooled = true },
+  { source = "answers", url = "/s/article/990620", title = "^Saving Compile Time Series 2: Using Incremental Implementation — Body ›", pooled = true },
+  { source = "docs", doc = "UG892", title = "^Performing Implementation with Incremental Compile ›", pooled = true },
+]
+
+[[q]]
+id = "howto-dsp48e2-preadder"
+kind = "howto"
+query = "DSP48E2 27x18 multiplier with pre-adder"
+relevant = [
+  { doc = "UG579", title = 'pre.?adder|multiplier' },
+  { source = "docs", doc = "UG579", title = "^DSP48E2 Features ›", pooled = true },
+  { source = "docs", doc = "UG579", title = "^Architectural Highlights of the DSP48E2 Slice ›", pooled = true },
+  { source = "docs", doc = "UG579", title = "^Differences from Previous Generations ›", pooled = true },
+  { source = "docs", doc = "UG579", title = "^Overview › UG579: UltraScale Architecture DSP Slice User Guide › Ch\\. 2: DSP48E2 Functionality", pooled = true },
+  { source = "docs", doc = "UG579", title = "^Simplified DSP48E2 Slice Operation ›", pooled = true },
+  { source = "docs", doc = "UG579", title = "^UltraScale Architecture DSP Slice Overview ›", pooled = true },
+]
+
+[[q]]
+id = "howto-saif"
+kind = "howto"
+query = "use simulation switching activity SAIF for vectorless power estimation accuracy"
+relevant = [
+  { doc = "UG907", title = 'SAIF|switching activity' },
+  { source = "docs", doc = "UG997", title = "^Step 3: Running Report Power with Vivado Simulator SAIF Data ›", pooled = true },
+  { source = "docs", doc = "UG997", title = "^Step 3: Running Report Power with Questa Advanced Simulator SAIF Data ›", pooled = true },
+  { source = "docs", doc = "UG997", title = "^Step 8: Incorporating SAIF Data into Power Analysis ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ howto: IP, block design, packaging
+[[q]]
+id = "howto-module-reference"
+kind = "howto"
+query = "add an RTL module directly to a block design as a module reference"
+relevant = [
+  { doc = "UG994", title = 'module reference|referencing RTL' },
+  { source = "docs", doc = "UG994", title = "^Adding RTL Modules to the Block Design ›", pooled = true },
+  { source = "docs", doc = "UG1387", title = "^RTL Module References ›", pooled = true },
+  { source = "docs", doc = "UG835", title = "^create_bd_cell ›", pooled = true },
+]
+
+[[q]]
+id = "howto-freq-hz-propagation"
+kind = "howto"
+query = "FREQ_HZ parameter propagation and validate_bd_design in IP integrator"
+relevant = [
+  { doc = "UG994", title = 'propagat' },
+  { source = "docs", doc = "UG892", title = "^Validating IP Subsystems ›", pooled = true },
+  { source = "docs", doc = "UG994", title = "^Parameter Mismatch Example ›", pooled = true },
+]
+
+[[q]]
+id = "howto-package-ip-clock"
+kind = "howto"
+query = "associate a clock with an AXI4-Lite bus interface when packaging custom IP"
+relevant = [
+  { doc = "UG1118", title = 'clock|bus interface' },
+  { source = "docs", doc = "UG994", title = "^Common Internal Bus Interfaces ›", pooled = true },
+]
+
+[[q]]
+id = "howto-ip-cache"
+kind = "howto"
+query = "speed up IP synthesis with the IP cache config_ip_cache"
+relevant = [
+  { doc = "UG896", title = 'IP cache' },
+  { source = "docs", doc = "UG835", title = "^config_ip_cache \\(part 1/2\\) ›", pooled = true },
+  { source = "docs", doc = "UG892", title = "^Configuring IP Cache ›", pooled = true },
+]
+
+[[q]]
+id = "howto-ooc-ip"
+kind = "howto"
+query = "out-of-context synthesis of IP and which clock constraints it uses"
+relevant = [
+  { doc = "UG896", title = 'out.of.context' },
+  { source = "docs", doc = "UG903", title = "^Out-of-Context Constraints ›", pooled = true },
+  { source = "docs", doc = "UG1118", title = "^Managing Out-of-Context Constraints ›", pooled = true },
+  { source = "docs", doc = "UG1119", title = "^Creating an Out-Of-Context \\(OOC\\) XDC File ›", pooled = true },
+  { source = "docs", doc = "UG1119", title = "^Step 2: Preparing Design Constraints ›", pooled = true },
+]
+
+[[q]]
+id = "howto-upgrade-ip"
+kind = "howto"
+query = "IP is locked after opening the project in a new Vivado version, how to upgrade with report_ip_status"
+relevant = [
+  { doc = "UG896", title = 'upgrad|locked|report_ip_status' },
+  { source = "docs", doc = "UG939", title = "^Step 6: Upgrade an IP ›", pooled = true },
+  { source = "docs", doc = "UG939", title = "^Step 4: Upgrade IP ›", pooled = true },
+  { source = "docs", doc = "UG895", title = "^Tcl Command for Adding Existing Block Design Sources ›", pooled = true },
+  { source = "docs", doc = "UG994", title = "^Selectively Upgrading IP Flow in Project Mode ›", pooled = true },
+  { source = "docs", doc = "UG994", title = "^Upgrading a Block Design in Project Mode ›", pooled = true },
+]
+
+[[q]]
+id = "howto-coe-format"
+kind = "howto"
+query = "COE file format for initializing a block memory generator"
+relevant = [
+  { doc = "PG058", title = '^(Memory Initialization|Memory Initialization Capability|Specifying Initial Memory Contents) ›' },
+  { source = "docs", doc = "DS512", title = "^Specifying Initial Memory Contents ›", pooled = true },
+  { source = "docs", doc = "UG896", title = "^COE File Examples ›", pooled = true },
+  { source = "docs", doc = "UG896", title = "^COE File Syntax ›", pooled = true },
+]
+
+[[q]]
+id = "howto-smartconnect"
+kind = "howto"
+query = "AXI SmartConnect versus AXI Interconnect, when to use which"
+relevant = [
+  { doc = "PG247", title = '^(Feature Comparison|Applications|AXI SmartConnect Core Limitations) ›' },
+  { source = "docs", doc = "UG1037", title = "^Xilinx AXI SmartConnect and AXI Interconnect IP ›", pooled = true },
+  { source = "docs", doc = "UG994", title = "^InterConnect vs\\. SmartConnect ›", pooled = true },
+  { source = "docs", doc = "PG247", title = "^Upgrading Exceptions ›", pooled = true },
+  { source = "docs", doc = "PG059", title = "^IP Facts ›", pooled = true },
+]
+
+[[q]]
+id = "howto-proc-sys-reset"
+kind = "howto"
+query = "Processor System Reset IP reset sequence and aux_reset_in"
+relevant = [{ doc = "PG164", title = '^(Core Functionality|Processor System Reset Module Circuit Description|Port Descriptions|Resets) ›' }]
+
+[[q]]
+id = "howto-mmcm-drp"
+kind = "howto"
+query = "clocking wizard dynamic reconfiguration of MMCM output frequency"
+relevant = [
+  { doc = "PG065", title = 'dynamic reconfig' },
+  { source = "docs", doc = "PG321", title = "^Dynamic Reconfiguration through AXI4-Lite ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ howto: Vitis HLS
+[[q]]
+id = "howto-hls-s-axilite-clock"
+kind = "howto"
+query = "Vitis HLS s_axilite interface on a separate clock from ap_clk"
+relevant = [
+  { doc = "UG1399", title = '^Control Clock and Reset in AXI4-Lite' },
+  { source = "docs", doc = "UG902", title = "^Control Clock and Reset in AXI4-Lite Interfaces ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-ap-ctrl-none"
+kind = "howto"
+query = "block-level control protocol ap_ctrl_none in Vitis HLS"
+relevant = [
+  { doc = "UG1399", title = 'ap_ctrl_none|block.level' },
+  { source = "docs", doc = "UG902", title = "^Block-Level Interface Protocols ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Block-Level I/O Protocols ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-dataflow-deadlock"
+kind = "howto"
+query = "debugging a dataflow deadlock in Vitis HLS cosimulation"
+relevant = [
+  { doc = "UG1399", title = 'deadlock' },
+  { source = "docs", doc = "UG1399", title = "^Dataflow › UG1399: Vitis High-Level Synthesis User Guide \\(UG1399\\) › Sec\\. IV: Vitis HLS Command Reference › Ch\\. 18: HLS Tcl Commands › Configuration Commands", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^Dataflow Configuration ›", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^Verification of DATAFLOW and DEPENDENCE ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Verification of Directives ›", pooled = true },
+  { source = "portal", doc = "XD098", title = "^View the Dataflow Graph ›", pooled = true },
+  { source = "docs", doc = "UG1702", title = "^Dataflow Configuration ›", pooled = true },
+  { source = "docs", doc = "UG1553", title = "^Dataflow Configuration ›", pooled = true },
+  { source = "portal", doc = "XD099", title = "^Second Lab ›", pooled = true },
+  { source = "portal", doc = "XD099", title = "^Automated FIFO Sizing ›", pooled = true },
+  { source = "portal", doc = "XD099", title = "^Global FIFO Sizing ›", pooled = true },
+  { source = "portal", doc = "XD099", title = "^Manual FIFO Sizing ›", pooled = true },
+  { source = "portal", doc = "XD099", title = "^Deadlock Detection and Analysis ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-ii-violation"
+kind = "howto"
+query = "pipeline II violation caused by a loop-carried dependence in Vitis HLS"
+relevant = [
+  { doc = "UG1399", title = 'dependenc|II violation' },
+  { source = "docs", doc = "UG1700", title = "^Eliminate Loop-Carried Dependencies ›", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^Limitations of Pipelining with Static Variables ›", pooled = true },
+  { source = "portal", doc = "UG1448", title = "^Pipeline Scheduling ›", pooled = true },
+  { source = "portal", doc = "UG1448", title = "^Data Dependence and Pipeline Consistency Constraint \\(HLS 200-880\\) ›", pooled = true },
+  { source = "portal", doc = "UG1448", title = "^Scheduling Principles ›", pooled = true },
+  { source = "docs", doc = "UG1270", title = "^pragma HLS dependence ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-axis-register"
+kind = "howto"
+query = "register_mode option for AXI4-Stream interfaces in Vitis HLS"
+relevant = [
+  { doc = "UG1399", title = '^(Registered AXI4-Stream Interfaces|Customizing AXI4-Stream Interfaces) ›' },
+  { source = "docs", doc = "UG1399", title = "^Interface \\(part 2/2\\) ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-cosim-fail"
+kind = "howto"
+query = "C/RTL cosimulation fails because the C test bench returns nonzero"
+relevant = [
+  { doc = "UG1399", title = 'co.?sim' },
+  { source = "docs", doc = "UG871", title = "^Step 3: Modify the C Test Bench ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Verifying the RTL is Correct ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^C Test Bench and C Source Code ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Automatically Verifying the RTL ›", pooled = true },
+  { source = "docs", doc = "UG871", title = "^Step 4: RTL Verification ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Test Bench Requirements ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^Productive Test Benches ›", pooled = true },
+  { source = "docs", doc = "UG871", title = "^Step 2: Validate the C Source Code ›", pooled = true },
+  { source = "docs", doc = "UG1197", title = "^Self-Checking Test Bench ›", pooled = true },
+  { source = "docs", doc = "UG902", title = "^RTL Verification ›", pooled = true },
+]
+
+[[q]]
+id = "howto-hls-config-clock"
+kind = "howto"
+query = "set the clock period in a Vitis HLS config file syn.clock"
+relevant = [
+  { doc = "UG1399", title = '^(Specifying the Clock Frequency|Clock and Reset Ports) ›' },
+  { source = "docs", doc = "UG1399", title = "^HLS General Options › UG1399: Vitis High-Level Synthesis User Guide \\(UG1399\\) › Sec\\. IV: Vitis HLS Command Reference › Ch\\. 16: HLS Config File Commands", pooled = true },
+  { source = "docs", doc = "UG1702", title = "^HLS General Options ›", pooled = true },
+  { source = "docs", doc = "UG1399", title = "^HLS General Options › UG1399: Vitis High-Level Synthesis User Guide \\(UG1399\\) › Sec\\. IV: Vitis HLS Command Reference › Ch\\. 18: HLS Tcl Commands › Configuration Commands", pooled = true },
+  { source = "docs", doc = "UG1553", title = "^HLS: General Options ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ howto: hardware manager, simulation, Tcl
+[[q]]
+id = "howto-hw-server-remote"
+kind = "howto"
+query = "connect the hardware manager to a remote hw_server"
+relevant = [
+  { doc = "UG908", title = 'hw_server|remote' },
+  { source = "answers", url = "/s/article/1103513", title = "^Remotely Sharing and Accessing Xilinx Devices — Body ›", pooled = true },
+  { source = "docs", doc = "UG908", title = "^Opening a New Hardware Target ›", pooled = true },
+  { source = "docs", doc = "UG835", title = "^connect_hw_server ›", pooled = true },
+]
+
+[[q]]
+id = "howto-ila-trigger"
+kind = "howto"
+query = "ILA trigger setup and capture in the Vivado hardware manager"
+relevant = [
+  { doc = "UG908", title = 'trigger' },
+  { source = "docs", doc = "UG908", title = "^Using the ILA Default Dashboard ›", pooled = true },
+  { source = "docs", doc = "UG908", title = "^Example Tcl Command Script › UG908: Vivado Design Suite User Guide: Programming and Debugging \\(UG908\\) › Ch\\. 13: Debugging Logic Designs in Hardware › Using Tcl Commands to Take an ILA Measurement", pooled = true },
+  { source = "portal", doc = "XD100", title = "^Set Up the Connection in Vivado ›", pooled = true },
+]
+
+[[q]]
+id = "howto-xsim-uvm"
+kind = "howto"
+query = "running UVM testbenches in the Vivado simulator xsim"
+relevant = [
+  { doc = "UG900", title = 'UVM' },
+  { source = "docs", doc = "UG937", title = "^Creating a New Project ›", pooled = true },
+]
+
+[[q]]
+id = "howto-write-hw-platform"
+kind = "howto"
+query = "export an XSA for Vitis with write_hw_platform"
+relevant = [
+  { title = 'write_hw_platform' },
+  { source = "portal", doc = "XD101", title = "^Export Hardware XSA › XD101: Vitis Tutorials: Platform Creation \\(XD101\\) › Vitis Platform Creation Tutorials › Design Tutorials › Custom Versal DFX Platform Creation Tutorial › Step 1—Hardware Settings for Vitis Platform › Vivado Design Creation", pooled = true },
+  { source = "docs", doc = "UG1701", title = "^Fixed XSA ›", pooled = true },
+  { source = "docs", doc = "UG994", title = "^Module Reference in a Non-Project Flow ›", pooled = true },
+]
+
+[[q]]
+id = "howto-set-msg-config"
+kind = "howto"
+query = "change the severity of a Vivado message with set_msg_config"
+relevant = [
+  { doc = "UG835", title = 'set_msg_config' },
+  { source = "docs", doc = "UG906", title = "^Filtering Messages ›", pooled = true },
+  { source = "docs", doc = "UG893", title = "^Changing Message Severity ›", pooled = true },
+  { source = "docs", doc = "UG1138", title = "^common::set_msg_config ›", pooled = true },
+  { source = "answers", url = "/s/article/76531", title = "^76531 - UltraScale\\+ PCI Express 4c Integrated Block \\(Vivado 2021\\.1\\) - \\[Synth 8-7129\\] warning from the IP — Solution ›", pooled = true },
+]
+
+[[q]]
+id = "howto-emcclk"
+kind = "howto"
+query = "use an external master configuration clock EMCCLK and BITSTREAM.CONFIG.EXTMASTERCCLK_EN"
+relevant = [
+  { doc = "UG908", title = '^Changing Device Configuration Bitstream Settings' },
+  { doc = "UG570", title = 'EMCCLK' },
+  { source = "docs", doc = "XAPP1233", title = "^BITSTREAM\\.CONFIG\\.EXTMASTERCCLK_EN ›", pooled = true },
+  { source = "docs", doc = "UG570", title = "^File Generation ›", pooled = true },
+  { source = "docs", doc = "XAPP1233", title = "^FCCLK,MAX: Maximum Configuration Clock Frequency ›", pooled = true },
+  { source = "docs", doc = "UG470", title = "^Serial Configuration Mode ›", pooled = true },
+  { source = "docs", doc = "XAPP1220", title = "^Design Constraints for BPI Configuration ›", pooled = true },
+]
+
+# ------------------------------------------------------------------ wiki
+[[q]]
+id = "wiki-axi-dma-linux"
+kind = "wiki"
+query = "Linux driver for the AXI DMA engine"
+relevant = [{ source = "wiki", page = '^(Linux Soft DMA Driver|Linux DMA From User Space)' }]
+
+[[q]]
+id = "wiki-zynqmp-fsbl"
+kind = "wiki"
+query = "Zynq UltraScale+ MPSoC FSBL boot flow"
+relevant = [
+  { source = "wiki", page = '^(Zynq UltraScale\+ FSBL|Build FSBL)$' },
+  { source = "docs", doc = "UG1137", title = "^Boot Flow ›", pooled = true },
+  { source = "docs", doc = "UG1137", title = "^Pre-Boot Sequence ›", pooled = true },
+  { source = "docs", doc = "UG1228", title = "^Boot Process Basics ›", pooled = true },
+  { source = "docs", doc = "UG1137", title = "^Phases of FSBL Operation ›", pooled = true },
+]
+
+[[q]]
+id = "wiki-gpio-linux"
+kind = "wiki"
+query = "Linux GPIO driver for AXI GPIO"
+relevant = [
+  { source = "wiki", page = '^(Linux GPIO Driver|AXI GPIO|GPIO User Space App)$' },
+  { source = "wiki", page = "^Linux Loadable Kernel Modules$", title = "^Uevents, Device Drivers, and Device Tree ›", pooled = true },
+]
+
+[[q]]
+id = "wiki-device-tree"
+kind = "wiki"
+query = "build a device tree for a custom Zynq UltraScale+ design"
+relevant = [{ source = "wiki", page = '^(Device Trees|Device Tree Tips|Build Device Tree Blob)$|Devicetree Generator' }]
