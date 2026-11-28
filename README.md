@@ -11,9 +11,11 @@ only what changed. It answers questions like "what does `[Synth 8-6859]` mean" o
 It needs no GPU, no Docker and no vector database: one SQLite file with full-text search, plus
 optional cheap Claude models (Haiku 4.5, optionally Sonnet) to rerank results and answer questions.
 
-**Use Geller if** you want AMD documentation lookups in Claude Code without an agent driving
-Vivado, or without an API key. It runs on a Claude Pro or Max subscription through Claude Code,
-and search, lookup and log triage need no model at all.
+**Use Geller if** you want AMD documentation lookups in Claude Code without an API key. It runs on
+a Claude Pro or Max subscription through Claude Code, and search, lookup and log triage need no
+model at all. It can also drive Vivado: `geller serve` is an MCP server with the same Vivado tools
+as AMD Ross's (`vivado_start`, `vivado_execute`, ...), and Geller ships Ross's Vivado and HLS skills
+adapted to it (see [Driving Vivado](#driving-vivado)).
 
 > **Status: alpha (0.1.0).** Every source and command has run against the live sites, and a full
 > first sync (about 200,000 sections) has been evaluated against a 106-question golden set. How-to
@@ -28,14 +30,16 @@ FPGA development. If you want AMD's own, supported tooling, use Ross instead:
 <https://www.amd.com/en/support/downloads/ross-agentic-ai.html> (skills, docs and examples:
 <https://github.com/Xilinx/ross-ai-assistant>).
 
-Ross is a set of add-ons for an AI coding client. It has a Vivado MCP server that drives a live
-Vivado session (Tcl commands, synthesis and implementation runs, logs, hardware debug), agent
-skills for Vivado, Vitis HLS and Vitis AI work, and a documentation search tool. The search uses
-either AMD's hosted index or a downloadable local knowledge base: a multi-gigabyte snapshot that
-runs in Docker with a vector database and an embedding model.
+Ross is a set of add-ons for an AI coding client: a Vivado MCP server that drives a live Vivado
+session, a ChipScope MCP server for hardware debug, about 80 agent skills (Vivado, Vitis HLS,
+Vitis and AI Engine, Vitis AI, embedded Linux, hardware debug) and a documentation search tool. The
+search uses either AMD's hosted index or a downloadable local knowledge base: a multi-gigabyte
+snapshot that runs in Docker with a vector database and an embedding model.
 
-Geller does only the documentation part, and does it differently. It was written for people who
-want that part to be:
+Geller started as a different take on the documentation part. It now also provides Ross's Vivado
+tools through its own MCP server and ships Ross's Vivado and HLS skills (MIT-licensed by AMD),
+adapted to that server and kept in step with Ross releases. Its documentation half was written for
+people who want it to be:
 
 - **Local and inspectable.** The index is one SQLite file built on your own machine. `geller
   status`, `geller doc UG901` and `geller catalog diff` show exactly which documents and versions
@@ -54,14 +58,15 @@ want that part to be:
 
 | | AMD Ross | Geller |
 |---|---|---|
-| Scope | Assistant add-ons: live Vivado control, agent skills, documentation search | Documentation mirror and search only |
+| Scope | Assistant add-ons: live Vivado control, hardware debug, agent skills, documentation search | Documentation mirror and search; Vivado sessions; Ross's Vivado and HLS skills |
 | Documentation index | AMD-hosted service, or a local snapshot package (Docker, vector database, embedding model) | One SQLite full-text index you build and update yourself |
 | Staying current | Hosted index maintained by AMD; local package replaced with a newer snapshot | `geller sync`: DocNav catalogue update, then only changed documents |
-| Drives Vivado / Vitis | Yes (Vivado MCP server) | No |
+| Drives Vivado | Yes (Vivado MCP server: local, SSH, LSF, GUI with VNC) | Yes (`geller serve`: local Tcl-mode sessions; GUI attach experimental) |
+| Hardware debug | ChipScope MCP server (ILA, VIO, IBERT, DDRMC, NoC, PCIe) | Hardware Manager Tcl through `vivado_execute` only; no ChipScope tools |
 | Runs on | An MCP-capable client; Docker for the local knowledge base | Python 3.11+; headless Chromium for Answer Records |
 | Account | AMD account to download | None needed for anything indexed so far (`geller login` exists for gated material) |
 
-The two can be used together: Ross's Vivado MCP server to drive the tools, and Geller for
+The two can also be used together: Ross's MCP servers to drive the tools, and Geller for
 documentation lookups.
 
 Geller is an independent project. It is not affiliated with, endorsed by or supported by AMD.
@@ -134,6 +139,9 @@ Ctrl-C is safe at any point: every document is committed as soon as it is fetche
 | `login` / `logout` | Sign in to the AMD support site in a browser window and save the session |
 | `export PATH` / `import SRC` | Move the whole index as one `.tar.gz` |
 | `skill install [--project DIR]` | Install the Claude Code skill |
+| `serve` | MCP server over stdio: Vivado tools with Ross's names, plus `vivado_doc_search`, `geller_lookup`, `geller_explain_log` |
+| `vivado start\|run\|source\|status\|messages\|history\|list\|stop\|cleanup\|env\|versions\|attach-script` | The same Vivado sessions from the shell ([Driving Vivado](#driving-vivado)) |
+| `ross status\|install\|import` | AMD Ross skills shipped with Geller: install them for Claude Code; maintainers import a new Ross release |
 | `status`, `prune`, `index`, `config` | Housekeeping |
 
 Every query command takes `--format text|md|json` and `--max-chars N`. Filters: `--release 2025.2`,
@@ -183,6 +191,69 @@ and either sync there
 or restore a prepared index with `geller import <url-or-path>`. Point `GELLER_HOME` inside the
 workspace if the index should persist with the checkout. Use the `packets` backend for enrichment
 there.
+
+## Driving Vivado
+
+`geller serve` is an MCP server whose Vivado tools have the names and parameters of AMD Ross's
+Vivado MCP server, so Ross's skills work with it unchanged:
+
+| Tool | Does |
+|---|---|
+| `vivado_start` / `vivado_stop` | Launch Vivado in Tcl mode in a working directory, kept open between commands; exit it (or detach) |
+| `vivado_execute` | Run Tcl; returns the result, the messages the command produced (grouped by ID) and its log output. Long commands return "still running" and their result arrives through `vivado_status` |
+| `vivado_status` | Session state, run progress (`launch_runs`), reset or relaunch a run |
+| `vivado_log_messages`, `vivado_history`, `vivado_list_sessions`, `vivado_connect`, `vivado_cleanup` | Messages in the session log, command history, sessions, reattach, housekeeping |
+| `vivado_doc_search`, `geller_lookup`, `geller_explain_log` | Geller's documentation index |
+
+Not provided: Ross's `vivado_display`, `vivado_lsf`, `vivado_ssh`, `vivado_todos` and the ChipScope
+server's tools. Hardware Manager work goes through `vivado_execute` Tcl.
+
+Per project (run in the project directory; nothing is added to the repository's tracked files if
+`/.claude/skills/` is in `.git/info/exclude` or `.gitignore`):
+
+```bash
+geller ross install --project .                       # Ross's Vivado and HLS skills -> ./.claude/skills
+claude mcp add --scope local geller -- geller serve   # this project only, private to you
+```
+
+Or for every project: `geller ross install` (into `~/.claude/skills`) and
+`claude mcp add --scope user geller -- geller serve`.
+
+Set `[vivado] roots` in `config.toml` to where Vivado is installed (`<root>/<version>/Vivado/bin/vivado`
+or `<root>/Vivado/<version>/bin/vivado`); `geller vivado versions` lists what it finds. The same
+sessions work from the shell:
+
+```bash
+geller vivado start --version 2025.2 --dir ~/proj   # prints the session ID
+geller vivado run 'open_project top.xpr; launch_runs synth_1 -jobs 8'
+geller vivado run 'wait_on_run synth_1' --timeout 60
+geller vivado status runs
+geller vivado messages errors
+geller vivado stop
+```
+
+How it works: Vivado sources a small Tcl script ([bootstrap.tcl](src/geller/vivado/bootstrap.tcl))
+that listens on 127.0.0.1 with a per-session token; Geller sends each command over that socket and
+reads its output from the session's `vivado.log`. Session files live in `$GELLER_HOME/sessions/`.
+`geller vivado attach-script` prints a line to paste into an open Vivado's Tcl console so a session
+you started yourself can be used (experimental).
+
+### Ross skills in Geller
+
+[src/geller/ross/](src/geller/ross/) holds Ross's Vivado and HLS skills plus `hw-ila-debug` and
+`hw-vio-debug`, from the Ross release named in its `manifest.json`. They are AMD's, under the MIT
+licence in that folder; [NOTICE.md](src/geller/ross/NOTICE.md) lists the two changes Geller makes to
+each `SKILL.md` (front-matter `allowed-tools` removed so Claude Code asks before running Tcl; a note
+on which tools Geller provides). Maintainers follow Ross releases with:
+
+```bash
+geller ross status                    # vendored tag vs the latest upstream tag
+geller ross import --tag 2026.12.1    # fetch, adapt, and print what changed upstream
+.venv/bin/python -m pytest && geller ross install
+```
+
+The import report lists skills added, removed and updated, and any new Ross tool the skills name
+that Geller does not provide.
 
 ## Signing in
 
@@ -258,7 +329,8 @@ in the default one.
 
 - AMD's documentation is copyrighted, and AMD's site terms allow personal use. Geller builds a
   private mirror for your own use, like DocNav's local library. Do not publish or share the
-  database. This repository contains no AMD content.
+  database. This repository contains no AMD documentation; the only AMD material in it is Ross's
+  MIT-licensed skills in `src/geller/ross/`, with AMD's licence and notice.
 - Documents come through the channel DocNav itself uses: the catalogue files DocNav downloads for
   "Update Catalog" and the PDFs on `download.amd.com/docnav/`. Geller downloads each version
   once, rate-limits itself, and identifies itself with a User-Agent carrying your contact address.
@@ -335,6 +407,14 @@ and evaluated. Not yet verified:
   were used; the interactive path only waits for you to finish signing in
 - the `api` backend and `enrich --batch` against a live API key (unit-tested for request shape only)
 - the `packets` workflow driven by a real Claude Code Haiku subagent
+- Vivado sessions: verified with Vivado 2025.2 and 2026.1 in Tcl mode (start, Tcl results and
+  errors, message capture, `launch_runs`/`wait_on_run` with "still running" and the result
+  through `vivado_status`, run status from disk while Vivado is busy, stop). GUI mode
+  (`gui_mode`, `attach-script` in a GUI) is not verified. Of the Ross skills, only
+  `vivado-rtl-lint` has been run end to end in Claude Code through `geller serve` (Ross's
+  multi-violation example: Vivado reported 10 lint messages over 8 rules, and its re-lint of the
+  proposed fix reported none); the other 34 have not been run
+- hardware: no Ross hardware-debug skill has been run against a board
 
 Known gaps: a dozen catalogue PDFs are missing from download.amd.com (the `portal` source fills
 most of them); Answer Records quote many messages in logs about unrelated problems, so an exact

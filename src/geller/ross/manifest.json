@@ -1,0 +1,378 @@
+{
+ "upstream": "https://github.com/Xilinx/ross-ai-assistant.git",
+ "tag": "2026.11.1",
+ "commit": "ec5d8a8c96d09745639c2b4ce9917022b990a9a2",
+ "imported": "2026-11-28",
+ "selection": {
+  "families": [
+   "vivado",
+   "hls"
+  ],
+  "skills": [
+   "hw-ila-debug",
+   "hw-vio-debug"
+  ],
+  "exclude": []
+ },
+ "skills": {
+  "hls-architect": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "bdaaf5e7fe195c54437eb20329530575d4cfe6742f64b8cdc8466f32cc538906",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-array-to-stream": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "3100dccf7832504c35e7d5bb5ad142e402db485b26c6caaab691bc56995179bd",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-burst-inference": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "cbd138f2e387686c7eb0110a1ee45965389de15018c0de12bbbb0cd9a20d85ec",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-component-basic-info": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "aa4eb9b4027527f1ea5b32f2be4410937cf2cbd9c763c19bd659b9c3658c91ae",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-cosim-report": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "03c11293de63d1734a45345340ed0999537b5099068482ac11af00fb7bba261a",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-dataflow": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "dd420083154a5807c2109c74bf5fa9acf2c2890df0498d99ddbc0676042f46e3",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-dataflow-infos": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "854d0c1d907d037587a2194c50f4e5de78973f5262cf9d8b89279cfa412946f1",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-flattenable": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "befbf6de94a27d668278925003cacbe0ca16bf1f7d5d4afb0834c3ea7bb2d282",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-ii-diagnose": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "b6cad7d43e43030e6d2b5c760debfb9e15b50e59f80c326e6eea5546ba21e210",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-impl-report": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "776fb4ac5a5a684cda46c9a43b424523036fc073dcb7663111430050b36f76d8",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-line-buffer": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "0cccec8119f4c30c347711ca1c482a4c9d22302431f2708dbd52b01ea2c53cb5",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-matlab-to-cpp": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "bed643375586a048bb5bc2f8bb4fa548eed09f15b7435e75dca0ee1623e8e8ff",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-optimize": {
+   "version": "1.0.2",
+   "stage": "beta",
+   "upstream_sha256": "220ed1240cdd389a9d7ed65c89feb21aee2b9c2fb36c7ee2acbd5785ca15851c",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-perf-pragma": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "58fcd6a29db5086109e7609e2d371e4404aeca4d444e51e1b450dfaf35abd5be",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-pipe-decomp": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "e8524b3c1721cb1f85b7a9d8b355a57f6464ddabf742529c0cea73811f69a62e",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-pipeline": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "14d6c0eff0471d0327d5d8e1352d93fceee095863f15661ac630524024bc489e",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-pragma-scope": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "a66491bb7e1fe5c1395578627d4e250ac82fd3480f400cbcafb5bc97a8f0e32b",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-run-flow": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "1116e912ccf808f1bc94413fc6aad3403e94539be3e196e2d76676b47430586d",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-scripts": {
+   "version": "",
+   "stage": "",
+   "upstream_sha256": "",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-stencil-pattern": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "f34ed197ae286e3a72564d004510d35a4137bea8ca3d81a45c5bf1d4c057ecc8",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-synth-report": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "da8d734a41ce501c78a8e4fe8274416cceb74a964b6f356abce95417c86de254",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hls-synthesizable": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "1b7cd284aba3757eca466661fc03f02fa82061003c0dffc159c4c184f8ce9f15",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "hw-ila-debug": {
+   "version": "1.2.4",
+   "stage": "beta",
+   "upstream_sha256": "ad5c87cf5606669d33cef628b5c8e458834d8e22e7cf474f49d6aaa96472636e",
+   "tools": [
+    "chipscope_device",
+    "chipscope_ila_capture",
+    "chipscope_ila_core",
+    "chipscope_scan",
+    "chipscope_session",
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_list_sessions",
+    "vivado_start",
+    "vivado_status"
+   ],
+   "missing_tools": [
+    "chipscope_device",
+    "chipscope_ila_capture",
+    "chipscope_ila_core",
+    "chipscope_scan",
+    "chipscope_session"
+   ],
+   "aliases": {}
+  },
+  "hw-vio-debug": {
+   "version": "1.2.4",
+   "stage": "beta",
+   "upstream_sha256": "e8807af41300e2d1303e811b599fb45f9f5eea3b1de1b7b186c89a4ba4158a4b",
+   "tools": [
+    "chipscope_device",
+    "chipscope_scan",
+    "chipscope_session",
+    "chipscope_vio",
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_list_sessions",
+    "vivado_start",
+    "vivado_status"
+   ],
+   "missing_tools": [
+    "chipscope_device",
+    "chipscope_scan",
+    "chipscope_session",
+    "chipscope_vio"
+   ],
+   "aliases": {}
+  },
+  "vivado-ced-configurator": {
+   "version": "1.1.0",
+   "stage": "beta",
+   "upstream_sha256": "f42941229121b591c6c8a4db10ba07a26ec28d27f114d7f001536881a9bbc075",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_start",
+    "vivado_status",
+    "vivado_stop"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-convert-flat-to-dfx": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "bdd0bac0092cdc76cdc1f8408b47cf5b5303de863a2b48c4ad5711f0462c4d29",
+   "tools": [
+    "vivado_connect",
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_start"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-ip-configurator": {
+   "version": "1.0.3",
+   "stage": "beta",
+   "upstream_sha256": "f30aca272597deb4ef687a6a9e9d8343238017070b1f58e259c9883531f22b59",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_start",
+    "vivado_status",
+    "vivado_stop"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-ipi-assembler": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "ce5d952293e811ab293c5c61a070e6746b5015e120f237a71d1b5b2a320e2433",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_list_sessions",
+    "vivado_log_messages",
+    "vivado_status",
+    "vivado_stop"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-netlist-debug-insert": {
+   "version": "1.0.1",
+   "stage": "beta",
+   "upstream_sha256": "d42244c24ac41f6883ecf83005c577ab5b3470e70f364c17c633fb193d1b71f7",
+   "tools": [
+    "vivado_execute",
+    "vivado_start",
+    "vivado_status",
+    "vivado_stop"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-revision-control": {
+   "version": "1.0.2",
+   "stage": "beta",
+   "upstream_sha256": "42d823c171bba2d07b2601891e2155cf8157e9c994e9379fd938846ffefc722f",
+   "tools": [
+    "vivado_doc_search"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-rtl-elaboration-analysis": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "a4fe55e801af7f0874e781c6cf69e36bed2ede41422240542146d2a9dc68906d",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute"
+   ],
+   "missing_tools": [],
+   "aliases": {
+    "vivadoExecute": "vivado_execute"
+   }
+  },
+  "vivado-rtl-lint": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "a36db4d8822db768106a2a1ddc006c5ba1bd574a734291ac7ad6c34e14b9bead",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute"
+   ],
+   "missing_tools": [],
+   "aliases": {
+    "vivadoExecute": "vivado_execute"
+   }
+  },
+  "vivado-simulate-rtl": {
+   "version": "1.1.1",
+   "stage": "beta",
+   "upstream_sha256": "33580b9459a894f5a8bf469e6e806ce73b11e0aa5a651f68a5ea11cdb8b57ea8",
+   "tools": [
+    "vivado_doc_search",
+    "vivado_execute",
+    "vivado_log_messages",
+    "vivado_start",
+    "vivado_status"
+   ],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-spec-generator": {
+   "version": "1.0.0",
+   "stage": "beta",
+   "upstream_sha256": "51b6861be14bdea75851e1afdb20945eb4545303d66073c407d01e6820157f29",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  },
+  "vivado-timing-methodology-checks": {
+   "version": "2.0.2",
+   "stage": "beta",
+   "upstream_sha256": "370e96f63bfcb8f19c3d08fd444a4f1754516550d27f7b19136d22bc632a069f",
+   "tools": [],
+   "missing_tools": [],
+   "aliases": {}
+  }
+ }
+}

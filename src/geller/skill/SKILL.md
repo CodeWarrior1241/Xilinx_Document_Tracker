@@ -25,6 +25,11 @@ Useful filters on `search`, `lookup` and `explain`: `--release 2025.2` (match th
 version when it is not the latest), `--doc UG903`, `--source answers` (Answer Records only),
 `--type "Product Guide"`, `-k 5`.
 
+When Geller's MCP server is connected (`geller serve`, tools prefixed `mcp__geller__`), the same
+lookups are tools: `vivado_doc_search`, `geller_lookup`, `geller_explain_log`. Its `vivado_*` tools
+run Vivado itself (start a session, execute Tcl, read messages); the Ross skills Geller installs
+use them.
+
 ## Working rules
 
 1. Start with `lookup` or `explain` when an identifier exists; exact IDs beat free-text search.

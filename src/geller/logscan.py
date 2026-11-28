@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from .search import Filters, Hit, Searcher
@@ -44,23 +45,28 @@ def generic_text(msg: str) -> str:
 
 
 def scan(path: pathlib.Path, severities: set[str]) -> list[Group]:
-    groups: dict[tuple[str, str], Group] = {}
     with open(path, errors="replace") as fh:
-        for lineno, line in enumerate(fh, 1):
-            m = LINE.match(line)
-            if not m or m.group("sev") not in severities:
-                continue
-            tool, num = m.group("tool"), m.group("num")
-            if num[0].isdigit():
-                norm = f"msg:{tool.lower()} {num}"
-            else:
-                norm = f"check:{num.lower()}"
-            key = (m.group("sev"), norm)
-            g = groups.get(key)
-            if g is None:
-                g = groups[key] = Group(m.group("sev"), f"{tool} {num}", norm, 0, lineno,
-                                        m.group("msg").strip()[:400])
-            g.count += 1
+        return scan_lines(fh, severities)
+
+
+def scan_lines(lines: Iterable[str], severities: set[str]) -> list[Group]:
+    """Group message lines by (severity, message ID), most severe and most frequent first."""
+    groups: dict[tuple[str, str], Group] = {}
+    for lineno, line in enumerate(lines, 1):
+        m = LINE.match(line)
+        if not m or m.group("sev") not in severities:
+            continue
+        tool, num = m.group("tool"), m.group("num")
+        if num[0].isdigit():
+            norm = f"msg:{tool.lower()} {num}"
+        else:
+            norm = f"check:{num.lower()}"
+        key = (m.group("sev"), norm)
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = Group(m.group("sev"), f"{tool} {num}", norm, 0, lineno,
+                                    m.group("msg").strip()[:400])
+        g.count += 1
     return sorted(groups.values(), key=lambda g: (SEVERITY_ORDER[g.severity], -g.count))
 
 

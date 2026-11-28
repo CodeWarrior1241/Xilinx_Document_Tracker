@@ -133,6 +133,17 @@ DEFAULTS: dict[str, Any] = {
         "priority": ["answers", "docs", "portal", "wiki", "pdfs"],
         "per_run_limit": 300,          # sections per `geller enrich` / `geller update`
     },
+    "vivado": {
+        # Install roots searched for <root>/<version>/Vivado/bin/vivado (2025.2+ layout) and
+        # <root>/Vivado/<version>/bin/vivado (older layout). $XILINX_VIVADO and PATH are tried too.
+        "roots": ["/tools/Xilinx", "/opt/Xilinx"],
+        "version": "",                 # default version when several are installed ("" = newest)
+        "path": "",                    # explicit vivado executable; overrides the search
+        "start_timeout": 180,          # seconds to wait for a new session to come up
+        "command_timeout": 3600,       # `geller vivado run`: seconds before returning "still running"
+        "mcp_wait": 600,               # MCP vivado_execute: seconds before "still running, poll vivado_status"
+        "max_output_chars": 8000,      # command output returned inline; the rest is saved to a file
+    },
 }
 
 CONFIG_TEMPLATE = """\

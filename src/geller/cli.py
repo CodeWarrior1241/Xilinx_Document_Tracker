@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import pathlib
+import shlex
 import sys
 
 from rich.console import Console
@@ -710,6 +711,116 @@ def cmd_skill(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    from .mcp import Server
+
+    Server(_cfg(args)).serve()
+    return 0
+
+
+def _vivado_call(cfg, name: str, a: dict) -> int:
+    from .vivado import tools
+
+    text, is_error = tools.call(cfg, name, a)
+    sys.stdout.write(text + "\n")
+    return 1 if is_error else 0
+
+
+def cmd_vivado(args) -> int:
+    from .vivado import session as S
+
+    cfg = _cfg(args)
+    act, sid = args.action, args.session
+    if act == "versions":
+        versions = S.installed(cfg)
+        for v, exe in versions.items():
+            print(f"{v}\t{exe}")
+        if not versions:
+            err.print(f"no Vivado under {cfg['vivado']['roots']} (set [vivado] roots in {cfg.config_path})")
+        return 0 if versions else 1
+    if act == "env":
+        exe = S.find_vivado(cfg, args.version, args.vivado)
+        for k, v in S.env_for(exe).items():
+            print(f"export {k}={shlex.quote(v)}")
+        return 0
+    if act == "start":
+        return _vivado_call(cfg, "vivado_start", {"working_dir": args.dir or ".", "session_type": args.type,
+                                                  "version": args.version, "vivado_path": args.vivado,
+                                                  "gui_mode": args.gui})
+    if act in ("run", "source"):
+        if not args.arg:
+            raise UserError(f"geller vivado {act} needs " + ("Tcl text (or - for stdin)" if act == "run" else "a file"))
+        if act == "source":
+            path = pathlib.Path(args.arg).expanduser().resolve()
+            if not path.is_file():
+                raise UserError(f"no such file: {path}")
+            command = f"source {{{path}}}"
+        else:
+            command = sys.stdin.read() if args.arg == "-" else args.arg
+        return _vivado_call(cfg, "vivado_execute", {"command": command, "session_id": sid,
+                                                    "timeout": args.timeout or cfg["vivado"]["command_timeout"],
+                                                    "verbosity": args.verbosity})
+    if act == "status":
+        return _vivado_call(cfg, "vivado_status", {"session_id": sid, "action": args.arg or "session"})
+    if act == "messages":
+        return _vivado_call(cfg, "vivado_log_messages", {"session_id": sid, "filter": args.arg})
+    if act == "history":
+        return _vivado_call(cfg, "vivado_history", {"session_id": sid, "search_query": args.arg})
+    if act == "list":
+        return _vivado_call(cfg, "vivado_list_sessions", {})
+    if act == "stop":
+        if args.all:
+            return _vivado_call(cfg, "vivado_cleanup", {"operation": "kill_all"})
+        target = sid or S.resolve(cfg, None).id
+        return _vivado_call(cfg, "vivado_stop", {"session_id": target, "close_vivado": not args.keep_running})
+    if act == "cleanup":
+        return _vivado_call(cfg, "vivado_cleanup", {"operation": args.arg or "cleanup_stale", "session_id": sid})
+    if act == "attach-script":
+        s, tcl = S.attach_script(cfg, args.dir or ".")
+        err.print(f"session {s.id}: paste this line into the Vivado Tcl console, then use session_id {s.id}:")
+        print(tcl)
+        return 0
+    raise UserError(f"unknown action {act}")
+
+
+def cmd_ross(args) -> int:
+    from . import rossimport as R
+
+    cfg = _cfg(args)
+    target = (pathlib.Path(args.project).expanduser() / ".claude" / "skills") if args.project \
+        else pathlib.Path.home() / ".claude" / "skills"
+    try:
+        if args.action == "import":
+            sel = None
+            if args.families or args.skills or args.exclude:
+                sel = {"families": args.families.split(",") if args.families else [],
+                       "skills": args.skills.split(",") if args.skills else [],
+                       "exclude": args.exclude.split(",") if args.exclude else []}
+            report = R.fetch_and_import(args.tag, args.from_, selection=sel, tmp_root=cfg.root / "tmp")
+            print(R.report_md(report))
+            err.print("next: review `git diff --stat src/geller/ross`, run pytest, then `geller ross install`")
+            return 0
+        if args.action == "install":
+            out = R.install(target, args.families.split(",") if args.families else None, args.force)
+            err.print(f"installed {len(out['installed'])} Ross {out['tag']} skills into {out['target']}"
+                      + (f"; removed {', '.join(out['removed'])}" if out["removed"] else ""))
+            if out["skipped"]:
+                err.print(f"[yellow]skipped (already there, not installed by Geller; --force to replace): "
+                          f"{', '.join(out['skipped'])}[/]")
+            if args.project:
+                err.print("These skills need Geller's MCP server; from that project directory run: "
+                          "claude mcp add --scope local geller -- geller serve")
+            else:
+                err.print("These skills need Geller's MCP server: claude mcp add --scope user geller -- geller serve")
+            return 0
+        st = R.status(target, check_upstream=not args.offline)
+        for k, v in st.items():
+            print(f"{k}: {v}")
+        return 0
+    except R.RossError as e:
+        raise UserError(str(e)) from e
+
+
 # ------------------------------------------------------------------ parser
 def _add_output(p, max_chars: int = 0) -> None:
     p.add_argument("--format", choices=["text", "md", "json"], help="output format (default: text on a TTY, else md)")
@@ -907,6 +1018,56 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("action", choices=["install", "show"])
     p.add_argument("--project", metavar="DIR", help="install into DIR/.claude/skills instead of ~/.claude/skills")
     p.set_defaults(fn=cmd_skill)
+
+    p = sub.add_parser("serve", help="MCP server over stdio: Vivado tools (Ross-compatible) and lookups")
+    p.set_defaults(fn=cmd_serve)
+
+    p = sub.add_parser("vivado", help="drive Vivado: start a session, run Tcl, messages, status, stop")
+    vsub = p.add_subparsers(dest="action", required=True, metavar="ACTION")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--session", "-s", help="session ID (default: the only live session)")
+    common.add_argument("--dir", help="working directory (default: current)")
+    common.add_argument("--version", help="Vivado version, e.g. 2025.2")
+    common.add_argument("--vivado", help="Vivado executable")
+    common.add_argument("--timeout", type=float, help="seconds before returning 'still running'")
+    common.add_argument("--verbosity", default="normal", choices=["minimal", "normal", "full"])
+    common.add_argument("--type", default="general", choices=["general", "ipi"], help="session type")
+    common.add_argument("--gui", action="store_true", help="open the GUI (experimental)")
+    common.add_argument("--all", action="store_true", help="every session Geller started")
+    common.add_argument("--keep-running", action="store_true", help="detach, leave Vivado running")
+    for name, arg_help, h in (
+        ("start", None, "start a Vivado session (Tcl mode) in --dir"),
+        ("run", "Tcl to run (- reads stdin)", "run Tcl in a session"),
+        ("source", "Tcl file", "source a Tcl file in a session"),
+        ("status", "session | runs | health", "session state, or run progress"),
+        ("messages", "errors | warnings | critical | info | all", "messages in the session log"),
+        ("history", "search text", "commands run in a session"),
+        ("list", None, "live sessions"),
+        ("stop", None, "exit a session's Vivado (--all: every session; --keep-running: detach)"),
+        ("cleanup", "stats | health | cleanup_stale | recover | kill_orphans | kill_all", "session housekeeping"),
+        ("env", None, "print XILINX_VIVADO, VIVADO_PATH and PATH exports for scripts"),
+        ("versions", None, "installed Vivado versions"),
+        ("attach-script", None, "Tcl line that attaches an open Vivado GUI as a session"),
+    ):
+        vp = vsub.add_parser(name, parents=[common], help=h)
+        if arg_help:
+            vp.add_argument("arg", nargs="?" if name in ("status", "messages", "history", "cleanup") else None,
+                            help=arg_help)
+        else:
+            vp.set_defaults(arg=None)
+    p.set_defaults(fn=cmd_vivado)
+
+    p = sub.add_parser("ross", help="AMD Ross skills: import a release (maintainers), install, status")
+    p.add_argument("action", choices=["status", "install", "import"])
+    p.add_argument("--tag", help="import: Ross release tag (default: latest)")
+    p.add_argument("--from", dest="from_", metavar="DIR", help="import: an existing Ross checkout")
+    p.add_argument("--families", help="comma list, e.g. vivado,hls (import: selection; install: subset)")
+    p.add_argument("--skills", help="import: extra skills by name, comma list")
+    p.add_argument("--exclude", help="import: skills to leave out, comma list")
+    p.add_argument("--project", metavar="DIR", help="install into DIR/.claude/skills instead of ~/.claude/skills")
+    p.add_argument("--force", action="store_true", help="install: replace skill folders Geller did not install")
+    p.add_argument("--offline", action="store_true", help="status: do not query GitHub for the latest tag")
+    p.set_defaults(fn=cmd_ross)
     return ap
 
 
@@ -925,8 +1086,10 @@ def main(argv: list[str] | None = None) -> int:
         from .browser import BrowserUnavailable
         from .docnav import CatalogError
         from .llm import LLMError
+        from .vivado.session import VivadoError
 
-        known = (AuthError, BrowserUnavailable, CatalogError, LLMError, FileExistsError, FileNotFoundError)
+        known = (AuthError, BrowserUnavailable, CatalogError, LLMError, VivadoError, FileExistsError,
+                 FileNotFoundError)
         if isinstance(e, known):
             err.print(f"[red]geller: {escape(str(e))}[/]")
             return 2

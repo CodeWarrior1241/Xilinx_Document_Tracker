@@ -41,7 +41,7 @@ geller = "geller.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-geller = ["skill/*.md"]
+geller = ["skill/*.md", "vivado/*.tcl", "ross/*", "ross/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
