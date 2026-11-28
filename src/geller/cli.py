@@ -347,6 +347,7 @@ def cmd_sync(args) -> int:
         err.print(
             f"[bold]{src.name}[/]: {len(refs)} discovered · {len(plan.new)} new · {len(plan.changed)} changed · "
             f"{plan.unchanged} unchanged · {len(plan.superseded)} superseded · {len(plan.gone)} gone"
+            + (f" · {len(plan.held)} older versions kept until their replacement is indexed" if plan.held else "")
             + (f" · revalidating {len(plan.revalidate)}" if plan.revalidate else "")
             + (f" · {plan.given_up} skipped after repeated failures" if plan.given_up else "")
             + (f" · fetching {min(todo, args.limit)}" if args.limit and not args.plan else "")

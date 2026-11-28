@@ -36,6 +36,9 @@ class Plan:
     restored: list[int] = field(default_factory=list)       # item ids back from superseded/gone
     superseded: list[int] = field(default_factory=list)
     gone: list[int] = field(default_factory=list)
+    # doc_id -> older item kept searchable because no latest version of that document is indexed
+    # yet (e.g. the new PDF 404s); retired as soon as its replacement is indexed.
+    held: dict[str, int] = field(default_factory=dict)
     complete: bool = True
 
 
@@ -44,11 +47,17 @@ def make_plan(ctx: Context, src: Source, refs: list[ItemRef], opts: SyncOptions)
     plan = Plan(source=src.name, complete=not (opts.limit or opts.only))
     discovered: set[str] = set()
     doc_ids_seen: set[str] = set()
+    ready: set[str] = set()  # doc_ids whose discovered latest version is already indexed here
     for ref in refs:
         discovered.add(ref.key)
         if ref.doc_id:
             doc_ids_seen.add(ref.doc_id.upper())
         row = known.get(ref.key)
+        if (row is not None and ref.doc_id and ref.latest
+                and (row["status"] == "indexed"
+                     or (row["status"] in ("superseded", "gone") and row["change_key"] == ref.change_key
+                         and not opts.refetch))):  # the last case is restored below
+            ready.add(ref.doc_id.upper())
         if row is None:
             plan.new.append(ref)
             continue
@@ -69,13 +78,28 @@ def make_plan(ctx: Context, src: Source, refs: list[ItemRef], opts: SyncOptions)
             elif opts.revalidate and src.supports_revalidate and (ref.meta.get("etag") or ref.meta.get("last_modified")):
                 plan.revalidate.append(ref)
     if plan.complete:
+        older: dict[str, list] = {}  # doc_id -> undiscovered rows of a document that is still listed
         for key, row in known.items():
-            if key in discovered or row["status"] in ("superseded", "gone"):
+            if key in discovered or row["status"] == "gone":
                 continue
             if row["doc_id"] and row["doc_id"].upper() in doc_ids_seen:
-                plan.superseded.append(int(row["id"]))
-            else:
+                older.setdefault(row["doc_id"].upper(), []).append(row)
+            elif row["status"] != "superseded":
                 plan.gone.append(int(row["id"]))
+        covered = ready | ctx.store.indexed_latest_doc_ids(exclude_source=src.name)
+        for doc_id, rows in older.items():
+            keeper = None
+            if doc_id not in covered:
+                # The newest version that was indexed and current stays until a replacement is indexed.
+                candidates = [r for r in rows if r["fetched_at"] and r["latest"]
+                              and r["status"] in ("indexed", "superseded")]
+                if candidates:
+                    keeper = max(candidates, key=lambda r: (r["fetched_at"], r["id"]))
+                    plan.held[doc_id] = int(keeper["id"])
+                    if keeper["status"] == "superseded":
+                        plan.restored.append(int(keeper["id"]))
+            plan.superseded.extend(int(r["id"]) for r in rows
+                                   if r is not keeper and r["status"] != "superseded")
     return plan
 
 
@@ -127,6 +151,11 @@ def apply_plan(ctx: Context, src: Source, plan: Plan, refs: list[ItemRef], opts:
                     stats["fetched"] += 1
                     stats["sections"] += n
                 store.mark_indexed(item_id, ref.change_key)
+                if ref.latest and ref.doc_id:
+                    kept = plan.held.pop(ref.doc_id.upper(), None)
+                    if kept is not None:  # the replacement is in: retire the stand-in
+                        store.set_status([kept], "superseded")
+                        plan.superseded.append(kept)
             prog.update(task, advance=1, last=(ref.doc_id or ref.title or ref.key)[:48])
 
         src.fetch_many(ctx, todo, on_result)

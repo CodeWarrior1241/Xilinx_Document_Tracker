@@ -84,7 +84,8 @@ def test_plan_new_changed_superseded(cfg, store):
     assert [r.key for r in plan.changed] == ["keep"]
     old_id = store.items_for("docs")["old-map"]["id"]
     drop_id = store.items_for("docs")["drop"]["id"]
-    assert plan.superseded == [old_id] and plan.gone == [drop_id]
+    # The 2026.2 map is not fetched yet, so the 2026.1 one stays searchable until it is.
+    assert plan.superseded == [] and plan.held == {"UG901": old_id} and plan.gone == [drop_id]
     limited = make_plan(ctx, type("S", (), {"name": "docs"})(), refs, SyncOptions(limit=1))
     assert limited.superseded == [] and limited.gone == []  # incomplete discovery retires nothing
 

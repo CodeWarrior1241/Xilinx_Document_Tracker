@@ -172,6 +172,13 @@ class Store:
         rows = self.db.execute("SELECT * FROM items WHERE source=?", (source,)).fetchall()
         return {r["key"]: r for r in rows}
 
+    def indexed_latest_doc_ids(self, exclude_source: str | None = None) -> set[str]:
+        """Upper-cased doc_ids with an indexed latest version (in sources other than exclude_source)."""
+        rows = self.db.execute(
+            "SELECT DISTINCT UPPER(doc_id) FROM items WHERE status='indexed' AND latest=1 "
+            "AND doc_id IS NOT NULL AND source IS NOT ?", (exclude_source,)).fetchall()
+        return {r[0] for r in rows}
+
     def upsert_item(self, ref: ItemRef) -> int:
         """Insert or refresh an item's metadata. Never touches change_key or status."""
         with self.lock, self.db:
