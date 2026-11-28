@@ -141,7 +141,8 @@ Ctrl-C is safe at any point: every document is committed as soon as it is fetche
 | `skill install [--project DIR]` | Install the Claude Code skill |
 | `serve` | MCP server over stdio: Vivado tools with Ross's names, plus `vivado_doc_search`, `geller_lookup`, `geller_explain_log` |
 | `vivado start\|run\|source\|status\|messages\|history\|list\|stop\|cleanup\|env\|versions\|attach-script` | The same Vivado sessions from the shell ([Driving Vivado](#driving-vivado)) |
-| `ross status\|install\|import` | AMD Ross skills shipped with Geller: install them for Claude Code; maintainers import a new Ross release |
+| `ross install --project . --mcp` | Turn the AMD Ross skills shipped with Geller on in a project: skills, MCP registration, git exclude ([Driving Vivado](#driving-vivado)) |
+| `ross status\|import` | Which Ross release is shipped and whether a newer one exists; maintainers import a new Ross release |
 | `status`, `prune`, `index`, `config` | Housekeeping |
 
 Every query command takes `--format text|md|json` and `--max-chars N`. Filters: `--release 2025.2`,
@@ -208,16 +209,26 @@ Vivado MCP server, so Ross's skills work with it unchanged:
 Not provided: Ross's `vivado_display`, `vivado_lsf`, `vivado_ssh`, `vivado_todos` and the ChipScope
 server's tools. Hardware Manager work goes through `vivado_execute` Tcl.
 
-Per project (run in the project directory; nothing is added to the repository's tracked files if
-`/.claude/skills/` is in `.git/info/exclude` or `.gitignore`):
+Turn them on in any project, whenever you want, with one command run in that project's directory:
 
 ```bash
-geller ross install --project .                       # Ross's Vivado and HLS skills -> ./.claude/skills
-claude mcp add --scope local geller -- geller serve   # this project only, private to you
+geller ross install --project . --mcp
 ```
 
-Or for every project: `geller ross install` (into `~/.claude/skills`) and
-`claude mcp add --scope user geller -- geller serve`.
+It does three things, each skipped if already done, so it is safe to re-run (for example after
+Geller picks up a new Ross release):
+
+1. copies Ross's Vivado and HLS skills into `./.claude/skills/`;
+2. registers `geller serve` with Claude Code at local scope (this project only, private to you;
+   nothing is written into the repository);
+3. in a git repository, adds `/.claude/skills/` to `.git/info/exclude` so the skills stay out of
+   `git status` (the tracked `.gitignore` is not touched).
+
+Reload the VS Code window or start a new session afterwards. To turn them off again, delete
+`.claude/skills/` and run `claude mcp remove --scope local geller` in that project. Without `--mcp`,
+only step 1 runs. `geller ross install --mcp` without `--project` installs into `~/.claude/skills`
+and registers the server at user scope, for every project. `--families vivado` limits the
+skills to one family.
 
 Set `[vivado] roots` in `config.toml` to where Vivado is installed (`<root>/<version>/Vivado/bin/vivado`
 or `<root>/Vivado/<version>/bin/vivado`); `geller vivado versions` lists what it finds. The same
@@ -249,11 +260,14 @@ on which tools Geller provides). Maintainers follow Ross releases with:
 ```bash
 geller ross status                    # vendored tag vs the latest upstream tag
 geller ross import --tag 2026.12.1    # fetch, adapt, and print what changed upstream
-.venv/bin/python -m pytest && geller ross install
+.venv/bin/python -m pytest
+geller ross install --project . --mcp # then, in each project that uses the skills
 ```
 
 The import report lists skills added, removed and updated, and any new Ross tool the skills name
-that Geller does not provide.
+that Geller does not provide. A project has Geller's Ross skills if its `.claude/skills/` contains
+`.geller-ross.json`; re-running the install there replaces them with the new release and removes
+skills Ross dropped.
 
 ## Signing in
 

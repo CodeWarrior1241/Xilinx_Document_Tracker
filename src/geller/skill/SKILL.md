@@ -28,7 +28,9 @@ version when it is not the latest), `--doc UG903`, `--source answers` (Answer Re
 When Geller's MCP server is connected (`geller serve`, tools prefixed `mcp__geller__`), the same
 lookups are tools: `vivado_doc_search`, `geller_lookup`, `geller_explain_log`. Its `vivado_*` tools
 run Vivado itself (start a session, execute Tcl, read messages); the Ross skills Geller installs
-use them.
+use them. To turn those skills (Vivado and Vitis HLS workflows) on in a project when the user asks,
+run `geller ross install --project <dir> --mcp`; it is safe to re-run, and the user has to reload
+the window or start a new session before the skills and tools appear.
 
 ## Working rules
 

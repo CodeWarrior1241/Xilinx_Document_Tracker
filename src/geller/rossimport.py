@@ -343,6 +343,49 @@ def install(target: pathlib.Path, families: list[str] | None = None, force: bool
     return {"tag": m["tag"], "installed": installed, "skipped": skipped, "removed": removed, "target": str(target)}
 
 
+SKILLS_IGNORE = "/.claude/skills/"
+
+
+def _run(args: list[str], cwd: pathlib.Path) -> subprocess.CompletedProcess:
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=120)
+
+
+def register_mcp(project: pathlib.Path | None) -> str:
+    """Register `geller serve` with Claude Code: local scope for a project (private to the user,
+    nothing written into the repository), user scope otherwise. Does nothing if already there."""
+    claude = shutil.which("claude")
+    scope = "local" if project else "user"
+    exe = shutil.which("geller") or "geller"
+    manual = f"claude mcp add --scope {scope} geller -- {exe} serve"
+    if not claude:
+        raise RossError(f"the `claude` CLI is not on PATH; register by hand with: {manual}")
+    cwd = project or pathlib.Path.home()
+    if _run([claude, "mcp", "get", "geller"], cwd).returncode == 0:
+        return "Geller's MCP server is already registered here"
+    r = _run([claude, "mcp", "add", "--scope", scope, "geller", "--", exe, "serve"], cwd)
+    if r.returncode != 0:
+        raise RossError(f"`{manual}` failed: {(r.stderr or r.stdout).strip()}")
+    return f"registered Geller's MCP server ({scope} scope)"
+
+
+def git_exclude(project: pathlib.Path) -> str | None:
+    """Keep installed skills out of git: add /.claude/skills/ to the repository's private
+    .git/info/exclude (never .gitignore). None when the project is not a git repository."""
+    r = _run(["git", "rev-parse", "--git-path", "info/exclude"], project)
+    if r.returncode != 0:
+        return None
+    if _run(["git", "check-ignore", "-q", ".claude/skills/x"], project).returncode == 0:
+        return "already ignored by git"
+    p = pathlib.Path(r.stdout.strip())
+    p = p if p.is_absolute() else project / p
+    p.parent.mkdir(parents=True, exist_ok=True)
+    text = p.read_text() if p.exists() else ""
+    sep = "" if not text or text.endswith("\n") else "\n"
+    p.write_text(text + sep + "# Geller-installed AMD Ross skills (geller ross install --project .)\n"
+                 + SKILLS_IGNORE + "\n")
+    return f"added {SKILLS_IGNORE} to {p}"
+
+
 def status(target: pathlib.Path | None = None, check_upstream: bool = True, dest: pathlib.Path = DATA) -> dict:
     m = _manifest(dest)
     out = {"vendored_tag": m.get("tag"), "imported": m.get("imported"), "skills": len(m.get("skills", {}))}

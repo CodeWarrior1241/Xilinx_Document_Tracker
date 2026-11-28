@@ -807,11 +807,19 @@ def cmd_ross(args) -> int:
             if out["skipped"]:
                 err.print(f"[yellow]skipped (already there, not installed by Geller; --force to replace): "
                           f"{', '.join(out['skipped'])}[/]")
-            if args.project:
-                err.print("These skills need Geller's MCP server; from that project directory run: "
-                          "claude mcp add --scope local geller -- geller serve")
+            project = pathlib.Path(args.project).expanduser().resolve() if args.project else None
+            if args.mcp:
+                err.print(R.register_mcp(project))
+                if project is not None:
+                    note = R.git_exclude(project)
+                    if note:
+                        err.print(note)
+                err.print("Reload the VS Code window (or start a new Claude Code session) to load them.")
             else:
-                err.print("These skills need Geller's MCP server: claude mcp add --scope user geller -- geller serve")
+                scope = "local" if project else "user"
+                err.print(f"These skills need Geller's MCP server: add --mcp, or run "
+                          f"claude mcp add --scope {scope} geller -- geller serve"
+                          + (" from that project directory" if project else ""))
             return 0
         st = R.status(target, check_upstream=not args.offline)
         for k, v in st.items():
@@ -1066,6 +1074,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--exclude", help="import: skills to leave out, comma list")
     p.add_argument("--project", metavar="DIR", help="install into DIR/.claude/skills instead of ~/.claude/skills")
     p.add_argument("--force", action="store_true", help="install: replace skill folders Geller did not install")
+    p.add_argument("--mcp", action="store_true",
+                   help="install: also register `geller serve` with Claude Code (local scope with --project, "
+                        "else user scope) and, in a git repository, add /.claude/skills/ to .git/info/exclude")
     p.add_argument("--offline", action="store_true", help="status: do not query GitHub for the latest tag")
     p.set_defaults(fn=cmd_ross)
     return ap

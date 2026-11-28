@@ -1,6 +1,8 @@
 """Vendoring Ross skills: selection, the two SKILL.md changes, the merge report, installation."""
 
 import json
+import shutil
+import subprocess
 
 import pytest
 
@@ -105,6 +107,39 @@ def test_import_selection_report_and_install(tmp_path):
 def test_import_rejects_non_ross_tree(tmp_path):
     with pytest.raises(R.RossError, match="no skills"):
         R.import_release(tmp_path, "2026.11.1", tmp_path / "ross", provided=PROVIDED)
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_git_exclude(tmp_path):
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    assert R.git_exclude(proj) is None                       # not a repository: nothing to do
+    subprocess.run(["git", "init", "-q", str(proj)], check=True)
+    assert "added /.claude/skills/" in R.git_exclude(proj)
+    assert R.git_exclude(proj) == "already ignored by git"   # idempotent
+    text = (proj / ".git" / "info" / "exclude").read_text()
+    assert text.count(R.SKILLS_IGNORE) == 1
+    assert not (proj / ".gitignore").exists()                # the tracked ignore file is never touched
+
+
+def test_register_mcp(tmp_path, monkeypatch):
+    calls, registered = [], set()
+
+    def fake_run(args, cwd):
+        calls.append((args[1:3], cwd))
+        if args[1:3] == ["mcp", "get"]:
+            return subprocess.CompletedProcess(args, 0 if cwd in registered else 1, "", "")
+        registered.add(cwd)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(R, "_run", fake_run)
+    monkeypatch.setattr(R.shutil, "which", lambda name: f"/usr/bin/{name}")
+    assert R.register_mcp(tmp_path) == "registered Geller's MCP server (local scope)"
+    assert R.register_mcp(tmp_path) == "Geller's MCP server is already registered here"
+    assert [c[0] for c in calls] == [["mcp", "get"], ["mcp", "add"], ["mcp", "get"]]
+    monkeypatch.setattr(R.shutil, "which", lambda name: None)
+    with pytest.raises(R.RossError, match="not on PATH"):
+        R.register_mcp(None)
 
 
 def test_changelog_window():
